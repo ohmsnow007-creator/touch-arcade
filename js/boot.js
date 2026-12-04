@@ -20,8 +20,8 @@
       const dt = t - last; last = t;
       if (document.body.classList.contains('playing') && !A.prefs.lite && dt < 500) {
         n++; sum += dt;
-        if (n >= 90) {
-          slow = sum / n > 26 ? slow + 1 : 0; n = 0; sum = 0;
+        if (n >= 45) {
+          slow = sum / n > 22 ? slow + 1 : 0; n = 0; sum = 0;
           if (slow >= 2) { A.prefs.lite = true; A.savePrefs(); A.applyPrefs(); A.autoLite = true; }
         }
       } else if (!document.body.classList.contains('playing')) { n = 0; sum = 0; slow = 0; }
