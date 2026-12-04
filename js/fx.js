@@ -11,7 +11,7 @@
     // ประกายกระจาย (วงกลม/ดาวสี่แฉก) จากจุดหนึ่ง
     burst(host, x, y, o = {}) {
       if (reduce() || !host) return;
-      const n = o.n || 10, cols = o.colors || COLORS, spread = o.spread || 70, size = o.size || 9;
+      const n = A.prefs.lite ? Math.min(5, Math.ceil((o.n || 10) / 2)) : o.n || 10, cols = o.colors || COLORS, spread = o.spread || 70, size = o.size || 9;
       for (let i = 0; i < n; i++) {
         const a = (i / n) * Math.PI * 2 + rand(-0.3, 0.3), d = rand(spread * 0.5, spread), s = rand(size * 0.6, size * 1.2);
         const p = el('div', { class: 'abs none', style: {
@@ -27,7 +27,7 @@
     },
     // คลื่นวงแหวน
     ring(host, x, y, color, size) {
-      if (reduce() || !host) return;
+      if (reduce() || !host || A.prefs.lite) return;
       const s = size || 50;
       const r = el('div', { class: 'abs none', style: { left: x - s / 2 + 'px', top: y - s / 2 + 'px', width: s + 'px', height: s + 'px', borderRadius: '50%', border: '4px solid ' + (color || '#F6C44B'), zIndex: 17 } });
       host.append(r);
@@ -53,7 +53,7 @@
         { transform: 'translate(' + -a / 2 + 'px,0)' }, { transform: 'translate(0,0)' }], { duration: 280 });
     },
     flash(host, color) {
-      if (reduce() || !host) return;
+      if (reduce() || !host || A.prefs.lite) return;
       const f = el('div', { class: 'fill none', style: { background: color || '#fff', zIndex: 16, opacity: 0 } });
       host.append(f);
       kill(f, f.animate([{ opacity: 0.5 }, { opacity: 0 }], { duration: 300 }));
@@ -69,7 +69,7 @@
       const box = el('div', { style: { position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: 60, overflow: 'hidden' } });
       parent.append(box);
       const W = window.innerWidth, H = window.innerHeight;
-      for (let i = 0; i < (n || 60); i++) {
+      for (let i = 0; i < (A.prefs.lite ? Math.ceil((n || 60) / 3) : n || 60); i++) {
         const w = rand(7, 13), h = rand(10, 18), x0 = rand(0, W);
         const p = el('div', { style: { position: 'absolute', left: x0 + 'px', top: '-20px', width: w + 'px', height: h + 'px', background: COLORS[i % COLORS.length], border: '1.5px solid #1A1410', borderRadius: '2px' } });
         box.append(p);
@@ -90,7 +90,7 @@
     },
     // ขอบจอเรืองแสงสั้นๆ ตอนได้คะแนน
     glow(host, color) {
-      if (reduce() || !host) return;
+      if (reduce() || !host || A.prefs.lite) return;
       const f = el('div', { class: 'fill none', style: { zIndex: 15, boxShadow: 'inset 0 0 40px 6px ' + (color || '#F6C44B'), opacity: 0, borderRadius: 'inherit' } });
       host.append(f);
       kill(f, f.animate([{ opacity: 0.8 }, { opacity: 0 }], { duration: 380 }));

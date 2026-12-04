@@ -106,11 +106,12 @@ table.sb td.r{text-align:right;font:800 20px var(--d)}
 #hud{margin:6px 12px 0;padding:8px 14px 10px;display:flex;flex-direction:column;gap:7px;min-height:78px;background:#0B1B1A;border:3px solid var(--ink);border-radius:18px;border-bottom-width:3px;box-shadow:0 4px 0 rgba(0,0,0,.4),inset 0 0 18px rgba(0,0,0,.6)}
 #hud .hr{display:flex;justify-content:space-between;align-items:flex-end}
 #hud .label{color:#7FA597;font-size:10px}
-#hud .num{font:800 34px/1 var(--m);color:var(--mustard);text-shadow:0 0 12px rgba(246,196,75,.65);letter-spacing:1px}
-#hud .title{color:var(--blush);font-size:20px;text-shadow:0 0 10px rgba(245,163,181,.5)}
+#hud .num{font:800 34px/1 var(--m);color:var(--mustard);letter-spacing:1px}
+#hud .title{color:var(--blush);font-size:20px}
 #hud .bar{height:10px;border:2px solid #000;border-radius:6px;background:#06100f;overflow:hidden}
-#hud .bar i.low{background:repeating-linear-gradient(90deg,var(--tomato) 0 8px,#8F2312 8px 10px)!important;animation:bulbs .5s steps(1) infinite}
-#hud .bar i{display:block;height:100%;width:100%;background:repeating-linear-gradient(90deg,var(--mustard) 0 8px,#B9892A 8px 10px);transition:width .2s linear}
+#hud .bar i.low{background:repeating-linear-gradient(90deg,var(--tomato) 0 8px,#8F2312 8px 10px)!important;}
+#hud .bar i{display:block;height:100%;width:100%;background:repeating-linear-gradient(90deg,var(--mustard) 0 8px,#B9892A 8px 10px);will-change:transform;transform:translateX(0)}
+body.playing #bar::after{animation:none}
 #host{flex:1;min-height:0;position:relative;overflow:hidden;touch-action:none;margin:10px 12px 12px;border:3px solid var(--ink);border-radius:22px;
   background:var(--deep);box-shadow:0 5px 0 rgba(0,0,0,.45),inset 0 0 36px rgba(0,0,0,.28)}
 #host.plain{background:var(--night2)}
@@ -338,3 +339,11 @@ table.sb td.r{text-align:right;font:800 20px var(--d)}
 .mcard,.tile{will-change:transform}
 .gear{width:40px;height:40px;border-radius:50%;background:var(--cream);color:var(--ink);border:3px solid var(--ink);box-shadow:0 3px 0 var(--ink);display:flex;align-items:center;justify-content:center;padding:0}
 .gear:active{transform:translateY(3px);box-shadow:none}
+
+/* โหมดลื่นสุด: ตัดสิ่งที่กินแรงวาดภาพ */
+body.lite #bar::after,body.lite .sign::before,body.lite .wh-lights{animation:none!important}
+body.lite *{text-shadow:none!important}
+body.lite .trail,body.lite #hill,body.lite .mcard.done .front,body.lite .pad.lit{box-shadow:none!important}
+body.lite .tile>div svg,body.lite .tile.sel>div,body.lite .jg-piece.lift,body.lite .ck-mover{filter:none!important}
+body.lite .gcard,body.lite .card{box-shadow:none!important}
+body.kiosk,body.kiosk *{cursor:none!important}

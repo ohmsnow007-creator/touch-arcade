@@ -89,7 +89,7 @@
   };
 
   // ---------- ตั้งค่าแอป ----------
-  A.prefs = Object.assign({ sound: true, vibrate: true }, A.store.get('prefs', {}));
+  A.prefs = Object.assign({ sound: true, vibrate: true, lite: false, kiosk: false }, A.store.get('prefs', {}));
   A.savePrefs = () => A.store.set('prefs', A.prefs);
 
   // ---------- เสียง/สั่น ----------

@@ -334,8 +334,9 @@
           let fin = false;
           const upd = (left) => {
             ctx.left = left;
-            ht.textContent = Math.ceil(left);
-            hb.style.width = (left / sec) * 100 + '%';
+            const t = Math.ceil(left);
+            if (ht._v !== t) { ht._v = t; ht.textContent = t; }
+            hb.style.transform = 'translateX(' + -(1 - left / sec) * 100 + '%)';
             hb.style.opacity = left / sec < 0.25 ? '.9' : '1'; hb.classList.toggle('low', left / sec < 0.25);
           };
           upd(sec);
@@ -502,6 +503,25 @@
     });
   };
 
+  // ---------- โหมดลื่นสุด / โหมดตู้ ----------
+  let wake = null;
+  A.applyPrefs = function () {
+    document.body.classList.toggle('lite', !!A.prefs.lite);
+    document.body.classList.toggle('kiosk', !!A.prefs.kiosk);
+  };
+  A.setKiosk = async function (on) {
+    A.prefs.kiosk = on; A.savePrefs(); A.applyPrefs();
+    try {
+      if (on) {
+        if (document.documentElement.requestFullscreen && !document.fullscreenElement) await document.documentElement.requestFullscreen();
+        if (navigator.wakeLock) wake = await navigator.wakeLock.request('screen');
+      } else {
+        if (document.fullscreenElement && document.exitFullscreen) await document.exitFullscreen();
+        if (wake) { await wake.release(); wake = null; }
+      }
+    } catch (e) { /* อุปกรณ์ไม่รองรับ ข้ามไป */ }
+  };
+
   // ---------- ตั้งค่าแอป ----------
   A.prefsScreen = function () {
     screen(() => {
@@ -534,6 +554,12 @@
       drawInstall();
       view.append(el('div', { class: 'scroll' }, el('div', { class: 'col' },
         el('div', { class: 'card col', style: { gap: '14px' } }, el('div', { class: 'label' }, 'เสียงและการสั่น'), toggle('sound', 'เสียงเอฟเฟกต์'), toggle('vibrate', 'สั่นเมื่อพลาด/ชนะ (ถ้าเครื่องรองรับ)')),
+        el('div', { class: 'card col', style: { gap: '14px' } }, el('div', { class: 'label' }, 'ความลื่นไหล / โหมดตู้'),
+          el('div', { class: 'row', style: { justifyContent: 'space-between' } }, el('div', { class: 'body' }, 'โหมดลื่นสุด (ลดเอฟเฟกต์หนัก)'),
+            el('button', { class: 'opt' + (A.prefs.lite ? ' on' : ''), type: 'button', id: 'pref-lite', onclick: (e) => { A.prefs.lite = !A.prefs.lite; A.savePrefs(); A.applyPrefs(); e.currentTarget.textContent = A.prefs.lite ? 'เปิด' : 'ปิด'; e.currentTarget.classList.toggle('on', A.prefs.lite); } }, A.prefs.lite ? 'เปิด' : 'ปิด')),
+          el('div', { class: 'row', style: { justifyContent: 'space-between' } }, el('div', { class: 'body' }, 'โหมดตู้ (เต็มจอ ไม่ดับจอ ซ่อนเคอร์เซอร์)'),
+            el('button', { class: 'opt' + (A.prefs.kiosk ? ' on' : ''), type: 'button', id: 'pref-kiosk', onclick: async (e) => { const b = e.currentTarget; await A.setKiosk(!A.prefs.kiosk); b.textContent = A.prefs.kiosk ? 'เปิด' : 'ปิด'; b.classList.toggle('on', A.prefs.kiosk); } }, A.prefs.kiosk ? 'เปิด' : 'ปิด')),
+          el('div', { class: 'small' }, 'ถ้าเครื่องช้า ระบบจะเปิดโหมดลื่นสุดให้เองเมื่อพบว่าภาพกระตุก')),
         el('div', { class: 'card' }, install),
         el('div', { class: 'card col', style: { gap: '10px' } }, el('div', { class: 'label' }, 'ข้อมูล'),
           el('div', { class: 'small' }, 'คะแนน ชื่อผู้เล่น และการตั้งค่าทุกเกมถูกเก็บไว้ในเครื่องนี้'),

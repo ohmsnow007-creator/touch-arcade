@@ -12,5 +12,22 @@
   if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
     window.addEventListener('load', () => { try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) { /* ข้าม */ } });
   }
+  A.applyPrefs();
+  // ตรวจความลื่นระหว่างเล่น: ถ้าเฉลี่ยต่ำกว่า ~40fps ต่อเนื่อง ให้เปิดโหมดลื่นสุดอัตโนมัติ
+  (function watch() {
+    let last = performance.now(), n = 0, sum = 0, slow = 0;
+    const f = (t) => {
+      const dt = t - last; last = t;
+      if (document.body.classList.contains('playing') && !A.prefs.lite && dt < 500) {
+        n++; sum += dt;
+        if (n >= 90) {
+          slow = sum / n > 26 ? slow + 1 : 0; n = 0; sum = 0;
+          if (slow >= 2) { A.prefs.lite = true; A.savePrefs(); A.applyPrefs(); A.autoLite = true; }
+        }
+      } else if (!document.body.classList.contains('playing')) { n = 0; sum = 0; slow = 0; }
+      requestAnimationFrame(f);
+    };
+    requestAnimationFrame(f);
+  })();
   A.home();
 })();

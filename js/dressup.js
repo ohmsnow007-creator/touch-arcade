@@ -338,7 +338,7 @@
       { key: 'who', label: 'ตัวละครที่แต่ง', opts: [['both', 'คู่บ่าวสาว'], ['bride', 'เจ้าสาวคนเดียว'], ['groom', 'เจ้าบ่าวคนเดียว']], def: 'both' },
       { key: 'theme', label: 'สไตล์ชุดที่ให้เลือก', opts: [['all', 'ทั้งหมด'], ['w', 'สากล'], ['t', 'ไทย']], def: 'all' },
       { key: 'start', label: 'เริ่มจาก', opts: [['keep', 'ต่อจากที่แต่งไว้'], ['new', 'เริ่มใหม่'], ['rand', 'สุ่มชุดให้']], def: 'keep' },
-      { key: 'anim', label: 'ตัวละครขยับตัว', opts: [[1, 'เปิด'], [0, 'ปิด']], def: 1 },
+      { key: 'anim', label: 'ตัวละครขยับตัว (กินเครื่อง)', opts: [[1, 'เปิด'], [0, 'ปิด']], def: 0 },
     ],
     create(ctx) {
       const { host, S } = ctx;
@@ -374,7 +374,7 @@
       const opts = el('div', { class: 'du-opts', id: 'du-opts' });
       const note = el('div', { class: 'du-note', id: 'du-note' });
       const act = el('div', { class: 'du-act' });
-      host.append(el('div', { class: 'du' + (+S.anim ? ' anim' : '') }, stage, el('div', { class: 'du-panel' }, tabs, cats, opts, act, note)));
+      host.append(el('div', { class: 'du' + (+S.anim && !A.prefs.lite ? ' anim' : '') }, stage, el('div', { class: 'du-panel' }, tabs, cats, opts, act, note)));
       const save = () => A.store.set('dress:state', st);
       const render = () => { stage.innerHTML = compose(st, who); };
       const say = (t) => { note.textContent = t; };

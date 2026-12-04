@@ -201,9 +201,9 @@
   }
 
   function copyCanvas(src) {
-    const c = document.createElement('canvas');
-    c.width = src.width; c.height = src.height;
-    c.getContext('2d').drawImage(src, 0, 0);
+    const k = Math.min(1, 720 / src.width), c = document.createElement('canvas');
+    c.width = Math.round(src.width * k); c.height = Math.round(src.height * k);
+    c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
     c.style.cssText = 'width:100%;height:100%;display:block;pointer-events:none';
     return c;
   }
