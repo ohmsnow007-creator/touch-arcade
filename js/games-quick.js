@@ -36,12 +36,6 @@
         if (node) { node.classList.add('gone'); setTimeout(() => node.remove(), 230); }
       };
       const clear = (i) => { cells[i].el.innerHTML = ''; cells[i].m = null; };
-      const popAt = (x, y, txt, color) => {
-        const p = el('div', { class: 'pop', style: { left: x - 16 + 'px', top: y - 18 + 'px', color } }, txt);
-        host.append(p);
-        requestAnimationFrame(() => { p.style.transform = 'translateY(-44px)'; p.style.opacity = '0'; });
-        setTimeout(() => p.remove(), 650);
-      };
       for (let i = 0; i < 9; i++) {
         const hole = el('div', { class: 'hole', 'data-hole': i });
         ctx.tap(hole, () => hit(i));

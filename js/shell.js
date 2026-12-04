@@ -63,9 +63,6 @@
   }
 
   // ---------- เครื่องมือแสดงผลร่วม ----------
-  const rings =
-    '<svg width="92" height="58" viewBox="0 0 92 58" aria-hidden="true"><circle cx="29" cy="29" r="23" fill="none" stroke="#1C1917" stroke-width="7"/><circle cx="63" cy="29" r="23" fill="none" stroke="#E4472A" stroke-width="7"/></svg>';
-
   function settingsDefaults(g) {
     const saved = A.store.get('gs:' + g.id, {});
     const S = {};

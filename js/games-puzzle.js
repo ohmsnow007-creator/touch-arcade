@@ -72,12 +72,6 @@
   };
   A.M3 = M3;
 
-  const TILES = [
-    { c: 'var(--tomato)', g: '●', on: 'var(--cream)' }, { c: 'var(--teal)', g: '■', on: 'var(--cream)' },
-    { c: 'var(--mustard)', g: '▲', on: 'var(--ink)' }, { c: 'var(--blue)', g: '◆', on: 'var(--cream)' },
-    { c: 'var(--blush)', g: '★', on: 'var(--ink)' }, { c: 'var(--paper)', g: '✚', on: 'var(--ink)' },
-  ];
-
   A.register({
     id: 'match3', title: 'เรียงสามสี', kind: 'solo', min: 1, max: 4, hud: true,
     color: 'var(--mustard)', on: 'var(--ink)',

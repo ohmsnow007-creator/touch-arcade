@@ -106,7 +106,6 @@
     const dc = DRESSC[b.dressc], dk = darken(dc, 0.13), hc = HAIRC[b.hairc], ac = ACC[b.sash];
     const isThai = b.dress === 'thai' || b.dress === 'thai2';
     const gold = '#E9B24B';
-    const tcol = isThai ? lighten(DRESSC[b.dressc === 0 ? 3 : b.dressc], 0) : dc;
     const base = isThai ? (b.dressc <= 1 ? '#C93A55' : dc) : dc;
     const sd2 = darken(base, 0.14);
     let s = '';

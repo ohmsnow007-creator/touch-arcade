@@ -5,7 +5,6 @@
   const { el, rand } = A;
   const reduce = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const calm = () => reduce() || A.prefs.lite;
-  const GOLD = ['#F6C44B', '#FFF3DA', '#E5402A', '#F5A3B5', '#3B7DD8', '#1E8A78'];
   const pal = () => { const c = getComputedStyle(document.body); return ['--acc', '--acc2', '--p1', '--acc3', '--gold'].map((k) => c.getPropertyValue(k).trim()).filter(Boolean); };
 
   // ---------- ประกายตอนแตะ (หน้าเมนูเท่านั้น) ----------
@@ -89,7 +88,7 @@
     if (host && !calm()) {
       const r = host.getBoundingClientRect();
       A.fx.ring(host, r.width / 2, r.height * 0.42, '#F6C44B', 120);
-      A.fx.burst(host, r.width / 2, r.height * 0.42, { n: 14, spread: 130, size: 11, colors: GOLD });
+      A.fx.burst(host, r.width / 2, r.height * 0.42, { n: 14, spread: 130, size: 11, colors: pal() });
     }
   }
 

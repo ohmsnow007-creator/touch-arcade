@@ -1,7 +1,7 @@
 /* เกมใช้สมอง: จำลำดับสี, คิดเลขไว, จับคู่ภาพ, ดวลคิดเลข (แข่งกันบนจอเดียว) */
 (function () {
   'use strict';
-  const { el, rand, randInt, pick } = A;
+  const { el, randInt } = A;
   const TIME = (def) => ({ key: 'time', label: 'เวลา (วินาที)', opts: [[20, '20'], [30, '30'], [45, '45']], def });
   const LEVEL = { key: 'level', label: 'ระดับโจทย์', opts: [['easy', 'ง่าย'], ['mid', 'กลาง'], ['hard', 'ยาก']], def: 'mid' };
 
@@ -259,7 +259,7 @@
       let W = 360, H = 500, rects = A.zoneRects(n, W, H), q = makeQ(S.level), over = false;
       const score = Array(n).fill(0), lockedUntil = Array(n).fill(0);
       const t0 = performance.now();
-      const zoneEls = [], scoreEls = [], qEls = [], btnEls = [];
+      const scoreEls = [], qEls = [], btnEls = [];
       const clock = el('div', { class: 'abs none center', id: 'hill', style: { borderRadius: '50%', border: '4px solid var(--ink)', background: 'var(--cream)', color: 'var(--ink)', font: '800 24px var(--d)', zIndex: 5 } });
       const zones = rects.map((r, i) => {
         const P = A.PLAYERS[i];

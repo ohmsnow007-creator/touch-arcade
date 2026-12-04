@@ -357,8 +357,6 @@ body.playing #app{z-index:auto}
 .sign::after{content:"";position:absolute;top:-20%;bottom:-20%;left:0;width:36%;background:linear-gradient(100deg,transparent,rgba(255,243,218,.28),transparent);
   transform:translateX(-140%) skewX(-18deg);animation:sweep 4.2s ease-in-out infinite;pointer-events:none}
 @keyframes sweep{0%,55%{transform:translateX(-140%) skewX(-18deg)}100%{transform:translateX(420%) skewX(-18deg)}}
-.sign .display{animation:glowp 2.6s ease-in-out infinite alternate}
-@keyframes glowp{from{text-shadow:0 0 12px rgba(246,196,75,.35),0 4px 0 rgba(0,0,0,.5)}to{text-shadow:0 0 28px rgba(246,196,75,.85),0 4px 0 rgba(0,0,0,.5)}}
 
 /* การ์ดเกม: แสงวาบตอนกด */
 .gcard::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.4) 48%,transparent 66%);
@@ -383,9 +381,9 @@ body.playing #app{z-index:auto}
   -webkit-mask-image:radial-gradient(circle,#000 0,transparent 62%);mask-image:radial-gradient(circle,#000 0,transparent 62%);animation:spin 18s linear infinite}
 #headline{text-shadow:0 0 24px rgba(246,196,75,.6),0 3px 0 rgba(0,0,0,.35)}
 
-body.lite .sign::after,body.lite .gcard.feature::before,body.lite .sign .display,body.lite .cd-art,body.lite .count::before,body.lite .rays{animation:none!important}
+body.lite .sign::after,body.lite .gcard.feature::before,body.lite .cd-art,body.lite .count::before,body.lite .rays{animation:none!important}
 body.lite .sign::after{display:none}
-@media (prefers-reduced-motion:reduce){.beam,.fl,.sign::after,.gcard.feature::before,.sign .display,.cd-art,.count::before,.rays{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.sign::after,.gcard.feature::before,.cd-art,.count::before,.rays{animation:none!important}}
 
 /* หน้าเลือกเกมในตู้ */
 .gm-wrap{max-width:1000px;width:100%}
@@ -590,3 +588,7 @@ body.lite .at-ring,body.lite .at-logo,body.lite .at-tap{animation:none}
 /* จอใหญ่/ตู้ทัชสกรีน: ขยายคอลัมน์ให้ใช้พื้นที่คุ้ม */
 @media (min-width:900px){.col{max-width:min(94vw,1100px)}.grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}.gm-wrap{max-width:1100px}}
 @media (min-width:1500px) and (min-height:900px){.col{max-width:1500px}.grid{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px}.gcard .art{height:130px}.gcard .title{font-size:22px}.gcard .small{font-size:14px}.sign .logo{height:clamp(120px,20vh,200px)}}
+
+.toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));z-index:210;max-width:min(92vw,520px);padding:12px 18px;border-radius:14px;background:rgba(20,23,32,.96);border:1px solid var(--acc);color:#fff;font:700 15px/1.45 var(--b);text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.5);
+  transform:translate(-50%,140%);opacity:0;transition:transform .3s,opacity .3s;pointer-events:none}
+.toast.on{transform:translate(-50%,0);opacity:1}

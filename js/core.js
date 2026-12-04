@@ -78,9 +78,13 @@
       } catch (e) { /* ใช้ค่าในหน่วยความจำ */ }
       return k in mem ? mem[k] : d;
     },
+    // คืนค่า false ถ้าบันทึกลงเครื่องไม่ได้ (เช่น พื้นที่เต็ม) — ข้อมูลยังอยู่จนกว่าจะปิดแอป
     set(k, v) {
       mem[k] = v;
-      try { localStorage.setItem('ta:' + k, JSON.stringify(v)); } catch (e) { /* ไม่เป็นไร */ }
+      try { localStorage.setItem('ta:' + k, JSON.stringify(v)); return true; } catch (e) {
+        if (A.toast) A.toast('พื้นที่เก็บข้อมูลในเครื่องเต็ม ลบรูปในคลังบางรูปก่อน ไม่งั้นรูปล่าสุดจะหายเมื่อปิดแอป');
+        return false;
+      }
     },
     del(k) {
       delete mem[k];

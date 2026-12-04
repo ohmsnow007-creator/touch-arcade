@@ -81,7 +81,6 @@
       }
       setTimeout(() => box.remove(), 4200);
     },
-    // ตัวหนังสือใหญ่กลางสนาม (COMBO / ดีมาก)
     // ฉลองคะแนน: ประกาย+วงแหวน+ตัวเลข ที่จุดหนึ่ง (ใช้ได้ทุกเกม)
     pop(host, x, y, text, color) {
       if (!host) return;
@@ -96,6 +95,7 @@
       host.append(f);
       kill(f, f.animate([{ opacity: 0.8 }, { opacity: 0 }], { duration: 380 }));
     },
+    // ตัวหนังสือใหญ่กลางสนาม (COMBO / ดีมาก)
     shout(host, text, color) {
       if (!host) return;
       const b = el('div', { class: 'abs none center', style: { inset: 0, zIndex: 19 } },

@@ -6,6 +6,16 @@
   const LOGO = 'icons/logo.png';
   const eventName = () => String(A.store.get('event:name', '') || '').trim();
 
+  // ---------- ข้อความแจ้งเตือนสั้นๆ ----------
+  let toastEl = null, toastT = 0;
+  A.toast = function (text) {
+    if (!toastEl) { toastEl = el('div', { class: 'toast', role: 'status' }); document.body.append(toastEl); }
+    toastEl.textContent = text;
+    toastEl.classList.add('on');
+    clearTimeout(toastT);
+    toastT = setTimeout(() => toastEl.classList.remove('on'), 4500);
+  };
+
   // ---------- หน้าโหลด (ใช้ตอนเปิดแอปและตอนประมวลผลรูป) ----------
   const splash = document.getElementById('splash');
   A.loader = {

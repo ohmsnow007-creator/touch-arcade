@@ -1,7 +1,7 @@
 /* เกมธีมงานแต่ง: วงล้อจับรางวัล · จิ๊กซอว์บ่าวสาว · แข่งต่อเค้กแต่งงาน (วาดด้วย SVG/canvas เองทั้งหมด) */
 (function () {
   'use strict';
-  const { el, rand, randInt, clamp, shuffle } = A;
+  const { el, rand, clamp, shuffle } = A;
   const TIME = (def) => ({ key: 'time', label: 'เวลา (วินาที)', opts: [[20, '20'], [30, '30'], [45, '45']], def: def || 30 });
   const NS = 'http://www.w3.org/2000/svg';
   const sv = (tag, attrs, ...kids) => {
@@ -385,14 +385,6 @@
         ctx.fit((w, h) => { W = w; H = h; if (first) { first = false; build(); } else if (!grab.size) build(); });
         ctx.timer(S.time, () => { if (!over) { over = true; ctx.end(placed * 10); } });
       });
-      function relayout() {
-        const { bw, bh, bx, by, cw, ch, m } = geo;
-        Object.assign(board.style, { left: bx + 'px', top: by + 'px', width: bw + 'px', height: bh + 'px' });
-        pieces.forEach((p) => {
-          p.tx = bx + p.c * cw - m; p.ty = by + p.r * ch - m;
-          if (p.done) setPos(p, p.tx, p.ty); else setPos(p, clamp(p.x, 0, W - p.node.width), clamp(p.y, by + bh + 4, H - p.node.height));
-        });
-      }
     },
   });
 

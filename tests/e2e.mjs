@@ -224,6 +224,7 @@ async function run(S) {
     window.__bot = setInterval(() => {
       if (!A._m3 || A._m3.busy) return;
       const b = A._m3.board, n = b.length, host = document.getElementById('host');
+      if (!host || !document.querySelector('.tile')) return;
       for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
         for (const [dr, dc] of [[0, 1], [1, 0]]) {
           const r2 = r + dr, c2 = c + dc; if (r2 >= n || c2 >= n) continue;
