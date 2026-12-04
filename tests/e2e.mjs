@@ -88,7 +88,7 @@ async function run(S) {
 
   // ---------- หน้าหลัก ----------
   const cards = await page.$$eval('[data-game]', (e) => e.map((x) => x.dataset.game));
-  check(L + 'หน้าหลักมี 19 เกม', cards.length === 19, cards);
+  check(L + 'หน้าหลักมี 20 เกม', cards.length === 20, cards);
 
   // ---------- ตีตัวตุ่น ----------
   await launch(page, 'whack', { time: 20, speed: 'fast' });
@@ -659,6 +659,53 @@ async function run(S) {
   const sbt = await page.evaluate(() => { A.scoreboard(); return [...document.querySelectorAll('[data-id]')].map((e) => e.dataset.id); });
   check(L + 'แต่งตัว: ไม่อยู่ในสกอร์บอร์ด (เกมไม่มีคะแนน) เกมอื่นยังอยู่', !sbt.includes('dressup') && sbt.includes('wheel') && sbt.includes('cake'), sbt);
   await noErr(S, L + 'แต่งตัวบ่าวสาว');
+
+
+  // ---------- จับคู่ภาพความรัก ----------
+  if (sharp) {
+    const png = await sharp({ create: { width: 640, height: 400, channels: 3, background: '#cc7755' } }).png().toBuffer();
+    await page.evaluate(() => A.setup('lovematch'));
+    await page.waitForSelector('#lm-photos', { state: 'attached' });
+    await page.setInputFiles('#lm-photos', [{ name: 'a.png', mimeType: 'image/png', buffer: png }, { name: 'b.png', mimeType: 'image/png', buffer: png }]);
+    await page.waitForFunction(() => document.querySelectorAll('#lm-strip img').length === 2, null, { timeout: 5000 });
+    await page.setInputFiles('#lm-logo', { name: 'l.png', mimeType: 'image/png', buffer: png });
+    await page.fill('#lm-brand', '33PHOTO');
+    check(L + 'จับคู่ภาพความรัก: อัปโหลดภาพการ์ด 2 รูป + โลโก้ได้ และจำค่า', (await page.evaluate(() => JSON.parse(localStorage.getItem('ta:lm:cfg')).photos.length)) === 2);
+  }
+  await launch(page, 'lovematch', { time: 45, peek: 0 });
+  await page.waitForSelector('.lm .mcard');
+  const lm0 = await page.evaluate(() => {
+    const g = document.querySelector('.lm .mem'), cols = getComputedStyle(g).gridTemplateColumns.split(' ').length;
+    return { n: document.querySelectorAll('.lm .mcard').length, cols, imgs: document.querySelectorAll('.lm .front img').length, logo: document.querySelectorAll('.lm-mark img').length };
+  });
+  check(L + 'จับคู่ภาพความรัก: 12 ใบ วางตามหน้าจอ และใช้ภาพที่อัปโหลด', lm0.n === 12 && (sharp ? lm0.imgs === 4 && lm0.logo === 1 : true) && (page.viewportSize().width >= page.viewportSize().height ? lm0.cols === 6 : lm0.cols <= 4), lm0);
+  const lm1 = await page.evaluate(async () => {
+    const c = A._lm.cards, bySym = {};
+    c.forEach((x, i) => (bySym[x.sym] = bySym[x.sym] || []).push(i));
+    const syms = Object.keys(bySym);
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const tap = (i) => T.tap(document.querySelector('[data-card="' + i + '"]'));
+    const wrong = [bySym[syms[0]][0], bySym[syms[1]][0]];
+    tap(wrong[0]); tap(wrong[1]); await wait(1000);
+    const afterWrong = A._lm.score;
+    for (const s of syms.slice(0, 3)) { tap(bySym[s][0]); tap(bySym[s][1]); await wait(520); }
+    return { afterWrong, score: A._lm.score };
+  });
+  check(L + 'จับคู่ภาพความรัก: จับผิดไม่ได้แต้ม จับถูกติดกัน 3 คู่ได้โบนัส COMBO (20+30+40)', lm1.afterWrong === 0 && lm1.score === 90, lm1);
+  await page.evaluate(async () => {
+    const c = A._lm.cards, bySym = {};
+    c.forEach((x, i) => (bySym[x.sym] = bySym[x.sym] || []).push(i));
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    for (const s of Object.keys(bySym)) {
+      if (c[bySym[s][0]].matched) continue;
+      for (const i of bySym[s]) T.tap(document.querySelector('[data-card="' + i + '"]'));
+      await wait(520);
+    }
+  });
+  await waitEnd(page, 15000);
+  s = await scores(page);
+  check(L + 'จับคู่ภาพความรัก: จับครบจบเกม ได้คะแนน + โบนัสเวลา', s[0] > 90, s);
+  await noErr(S, L + 'จับคู่ภาพความรัก');
 
   // ---------- หมุนจอกลางเกม (แนวตั้ง ↔ แนวนอน) ทุกเกม ต้องไม่พัง ----------
   const vp = page.viewportSize();
