@@ -21,7 +21,7 @@
       URL.revokeObjectURL(url);
       const k = Math.min(1, 800 / Math.max(im.width, im.height)), c = document.createElement('canvas');
       c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
-      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      const cx = c.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height); cx.drawImage(im, 0, 0, c.width, c.height);
       res(c.toDataURL('image/jpeg', 0.78));
     };
     im.onerror = () => { URL.revokeObjectURL(url); rej(new Error('img')); };
@@ -85,21 +85,22 @@
       const two = +S.rings === 2;
       let score = 0, spins = 0, state = 'idle', wo = 0, wi = 0, ao = 0, ai = 0, age = 0, braking = false, lastIdx = -1, down = null;
       const stage = el('div', { class: 'wh-stage' });
-      const svg = sv('svg', { viewBox: '-106 -106 212 212', class: 'wh-svg' });
-      const defs = sv('defs', {}, sv('radialGradient', { id: 'whg' }, sv('stop', { offset: '60%', 'stop-color': '#2a1e16' }), sv('stop', { offset: '100%', 'stop-color': '#0d0907' })));
-      svg.append(defs,
-        sv('circle', { r: 105, fill: '#F6C44B', stroke: '#1A1410', 'stroke-width': 3 }));
-      for (let i = 0; i < 24; i++) { const [x, y] = polar(101, i * 15); svg.append(sv('circle', { cx: x, cy: y, r: 2.4, fill: i % 2 ? '#E5402A' : '#FFF3DA', class: i % 2 ? 'wh-bulb b1' : 'wh-bulb b2' })); }
+      const mk = (cls) => sv('svg', { viewBox: '-106 -106 212 212', class: 'wh-svg ' + (cls || '') });
+      const svgBase = mk(), svgOut = mk('wh-rot'), svgIn = mk('wh-rot'), svgTop = mk();
+      svgBase.append(sv('circle', { r: 105, fill: '#F6C44B', stroke: '#1A1410', 'stroke-width': 3 }));
+      const lights = sv('g', { class: 'wh-lights' }), lights2 = sv('g', { class: 'wh-lights b' });
+      for (let i = 0; i < 24; i++) { const [x, y] = polar(101, i * 15); (i % 2 ? lights : lights2).append(sv('circle', { cx: x, cy: y, r: 2.4, fill: i % 2 ? '#E5402A' : '#FFF3DA' })); }
+      svgBase.append(lights, lights2, sv('circle', { r: 97, fill: 'none', stroke: '#1A1410', 'stroke-width': 3 }));
       const gOut = ring(two ? 62 : 30, 96, OUT, OUT_COL, 12.5, (v) => (v === 200 ? '200★' : String(v)));
       const gIn = two ? ring(27, 60, IN, IN_COL, 14, (v) => '×' + v) : null;
-      svg.append(sv('circle', { r: 97, fill: 'none', stroke: '#1A1410', 'stroke-width': 3 }), gOut);
-      if (gIn) svg.append(gIn);
-      svg.append(
+      svgOut.append(gOut);
+      if (gIn) svgIn.append(gIn);
+      svgTop.append(
         sv('circle', { r: two ? 25 : 28, fill: '#E5402A', stroke: '#1A1410', 'stroke-width': 3 }),
         sv('path', { d: 'M0 11C-18 -1 -12 -14 -5 -12C-2 -11 0 -8 0 -6C0 -8 2 -11 5 -12C12 -14 18 -1 0 11Z', fill: '#FFF3DA', stroke: '#1A1410', 'stroke-width': 2 }));
       const pin = sv('g', { class: 'wh-pin' }, sv('path', { d: 'M-9 -106L9 -106L0 -80Z', fill: '#E5402A', stroke: '#1A1410', 'stroke-width': 3, 'stroke-linejoin': 'round' }), sv('circle', { cx: 0, cy: -102, r: 3.4, fill: '#FFF3DA' }));
-      svg.append(pin);
-      stage.append(svg);
+      svgTop.append(pin);
+      stage.append(svgBase, svgOut, svgIn, svgTop);
       const info = el('div', { class: 'wh-info', id: 'wh-info' }, 'ปัดหรือแตะเพื่อหมุน');
       const last = el('div', { class: 'wh-last', id: 'wh-last' }, '—');
       host.append(el('div', { class: 'wh-wrap' }, last, stage, info));
@@ -109,8 +110,8 @@
       });
       const idxOf = (a, n) => ((Math.round(-a / (360 / n)) % n) + n) % n;
       const place = () => {
-        gOut.setAttribute('transform', 'rotate(' + ao.toFixed(2) + ')');
-        if (gIn) gIn.setAttribute('transform', 'rotate(' + ai.toFixed(2) + ')');
+        svgOut.style.transform = 'rotate(' + ao.toFixed(2) + 'deg)';
+        if (gIn) svgIn.style.transform = 'rotate(' + ai.toFixed(2) + 'deg)';
       };
       place();
       const spin = (power) => {
@@ -274,6 +275,7 @@
         for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { piecePath(gg, c * cw, r * ch, cw, ch, edges(r, c)); gg.stroke(); }
         gh.style.cssText = 'width:100%;height:100%;display:block;pointer-events:none';
         board.append(gh);
+        const doneKeys = new Set(pieces.filter((q) => q.done).map((q) => q.r + ',' + q.c));
         pieces.splice(0).forEach((p) => p.node.remove());
         for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
           const cv = document.createElement('canvas');
@@ -292,7 +294,9 @@
           cv.dataset.r = r; cv.dataset.c = c;
           cv.style.width = cv.width + 'px'; cv.style.height = cv.height + 'px';
           host.append(cv);
-          pieces.push({ node: cv, r, c, done: false, x: 0, y: 0, tx: bx + c * cw - m, ty: by + r * ch - m });
+          const dn = doneKeys.has(r + ',' + c);
+          if (dn) { cv.classList.add('done'); cv.style.zIndex = 1; }
+          pieces.push({ node: cv, r, c, done: dn, x: 0, y: 0, tx: bx + c * cw - m, ty: by + r * ch - m });
         }
         scatter();
       }
@@ -337,7 +341,7 @@
         grab.delete(e.pointerId);
         const p = gr.p;
         p.node.classList.remove('lift');
-        const thr = Math.min(geo.cw, geo.ch) * 0.42;
+        const thr = Math.min(geo.cw, geo.ch) * 0.55;
         if (Math.hypot(p.x - p.tx, p.y - p.ty) <= thr) lock(p);
         else { A.sfx('tick'); }
       };
@@ -378,7 +382,7 @@
       pickBase().then((b) => {
         if (!host.isConnected) return;
         base = b;
-        ctx.fit((w, h) => { W = w; H = h; if (first) { first = false; build(); } else { layout(); relayout(); } });
+        ctx.fit((w, h) => { W = w; H = h; if (first) { first = false; build(); } else if (!grab.size) build(); });
         ctx.timer(S.time, () => { if (!over) { over = true; ctx.end(placed * 10); } });
       });
       function relayout() {
@@ -447,11 +451,11 @@
         return d;
       };
       const gap = () => Math.max(p.h * 2.6, H * 0.34);
-      const moverPos = () => { if (p.mover) { p.mover.style.left = (p.mx - p.w / 2) + 'px'; p.mover.style.bottom = (topY() + gap()) + 'px'; } };
+      const moverPos = () => { if (p.mover) p.mover.style.transform = 'translate(' + p.mx.toFixed(1) + 'px,' + -(topY() + gap()) + 'px)'; };
       const newMover = () => {
         if (p.mover) p.mover.remove();
         if (over) { p.mover = null; return; }
-        p.mover = el('div', { class: 'ck-mover', html: cakeSvg(p.w, p.h, p.layers.length, false) });
+        p.mover = el('div', { class: 'ck-mover', html: cakeSvg(p.w, p.h, p.layers.length, false), style: { left: -p.w / 2 + 'px', bottom: '0px' } });
         p.cam.append(p.mover);
         p.mx = 0; p.t = Math.random() * 6;
         moverPos();
@@ -481,8 +485,9 @@
         p.layers.push(L);
         const ok = stable(p, tol) && (idx === 0 ? Math.abs(x) < p.w * 0.6 : off < p.w * 0.92);
         const mv = p.mover; p.mover = null;
-        const target = idx * p.step, start = parseFloat(mv.style.bottom), dist = start - target, dur = Math.max(140, dist * 0.9);
-        mv.animate([{ bottom: start + 'px' }, { bottom: target + 'px' }], { duration: dur, easing: 'cubic-bezier(.5,0,1,.6)', fill: 'forwards' });
+        const target = idx * p.step, start = topY() - p.step + gap(), dist = start - target, dur = Math.max(140, dist * 0.9);
+        const tx = 'translate(' + p.mx.toFixed(1) + 'px,';
+        mv.animate([{ transform: tx + -start + 'px)' }, { transform: tx + -target + 'px)' }], { duration: dur, easing: 'cubic-bezier(.5,0,1,.6)', fill: 'forwards' });
         ctx.after(dur, () => {
           mv.remove();
           L.node = mkLayer(L); p.stack.append(L.node);

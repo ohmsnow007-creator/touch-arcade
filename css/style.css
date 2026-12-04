@@ -252,18 +252,18 @@ table.sb td.r{text-align:right;font:800 20px var(--d)}
 /* ---------- วงล้อจับรางวัล ---------- */
 .f-wheel{background:radial-gradient(circle at 50% 38%,#3a2a4a 0,#241833 70%);border-radius:inherit}
 .wh-wrap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:6px}
-.wh-stage{position:relative;touch-action:none;filter:drop-shadow(0 10px 0 rgba(0,0,0,.4))}
-.wh-svg{width:100%;height:100%;display:block;overflow:visible}
+.wh-stage{position:relative;touch-action:none}.wh-stage::before{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 10px 0 rgba(0,0,0,.4)}
+.wh-svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible;pointer-events:none}.wh-rot{will-change:transform;transform-origin:50% 50%}
 .wh-pin{transform-origin:0 -102px}
-.wh-bulb.b1{animation:bulb 0.9s steps(1) infinite}.wh-bulb.b2{animation:bulb 0.9s steps(1) infinite reverse}
+.wh-lights{animation:bulb 0.9s steps(1) infinite}.wh-lights.b{animation-direction:reverse}
 @keyframes bulb{50%{opacity:.35}}
 .wh-last{font:800 22px var(--d);color:var(--mustard);min-height:30px;text-align:center;text-shadow:0 2px 0 rgba(0,0,0,.4)}
 .wh-info{font:700 15px var(--d);color:var(--cream);opacity:.9;text-align:center}
 /* ---------- จิ๊กซอว์ ---------- */
 .f-jigsaw{background:repeating-linear-gradient(45deg,#1B6F60 0 14px,#1E7A6A 14px 28px);border-radius:inherit;overflow:hidden}
 .jg-board{position:absolute;border:3px solid var(--ink);border-radius:10px;background:rgba(255,243,218,.12);box-shadow:inset 0 0 0 4px rgba(255,243,218,.25),0 8px 0 rgba(0,0,0,.35)}
-.jg-piece{position:absolute;left:0;top:0;touch-action:none;filter:drop-shadow(0 4px 3px rgba(0,0,0,.45));z-index:5;cursor:grab}
-.jg-piece.lift{filter:drop-shadow(0 12px 8px rgba(0,0,0,.5));scale:1.06}
+.jg-piece{position:absolute;left:0;top:0;touch-action:none;z-index:5;cursor:grab;will-change:transform}
+.jg-piece.lift{filter:drop-shadow(0 8px 6px rgba(0,0,0,.5))}
 .jg-piece.done{pointer-events:none;filter:none}
 /* ---------- แข่งต่อเค้ก ---------- */
 .ck-in{overflow:hidden}
@@ -272,7 +272,7 @@ table.sb td.r{text-align:right;font:800 20px var(--d)}
 .ck-cam{position:absolute;left:50%;bottom:30px;width:0;height:0;transition:transform .45s ease-out}
 .ck-stack{position:absolute;left:0;bottom:0;height:0;transform-origin:0 100%}
 .ck-layer,.ck-mover{position:absolute}
-.ck-mover{filter:drop-shadow(0 6px 0 rgba(0,0,0,.25))}
+.ck-mover{will-change:transform}
 .ck-plate{position:absolute;left:-90px;bottom:-16px;width:180px;height:18px}
 .ck-plate-in{width:100%;height:100%;border:3px solid var(--ink);border-radius:50% / 100%;background:linear-gradient(#FFF3DA,#E9B24B)}
 
@@ -333,3 +333,8 @@ table.sb td.r{text-align:right;font:800 20px var(--d)}
 .f-cake{background:linear-gradient(#FBE3E7,#FFF3DA)!important;border-radius:inherit}
 .ck-zone .ck-status{position:absolute;top:10px;left:0;right:0;color:var(--ink);text-shadow:none}
 .ck-zone{overflow:hidden}
+
+#host{contain:layout paint}
+.mcard,.tile{will-change:transform}
+.gear{width:40px;height:40px;border-radius:50%;background:var(--cream);color:var(--ink);border:3px solid var(--ink);box-shadow:0 3px 0 var(--ink);display:flex;align-items:center;justify-content:center;padding:0}
+.gear:active{transform:translateY(3px);box-shadow:none}

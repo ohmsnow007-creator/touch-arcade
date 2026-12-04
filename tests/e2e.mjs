@@ -723,6 +723,22 @@ async function run(S) {
   check(L + 'จับคู่ภาพความรัก: จับครบจบเกม ได้คะแนน + โบนัสเวลา', s[0] > 90, s);
   await noErr(S, L + 'จับคู่ภาพความรัก');
 
+  // ---------- เลือกเปิด/ปิดเกมในตู้ ----------
+  await page.evaluate(() => A.home());
+  await page.waitForSelector('#go-games');
+  await page.click('#go-games');
+  await page.click('[data-g="whack"]');
+  await page.click('[data-g="lovematch"]');
+  await page.click('#gm-save');
+  await page.waitForSelector('[data-game]');
+  const offList = await page.$$eval('[data-game]', (e) => e.map((x) => x.dataset.game));
+  check(L + 'เปิด/ปิดเกม: ปิดแล้วหายจากหน้าหลัก บันทึกจำค่า', offList.length === 18 && !offList.includes('whack') && !offList.includes('lovematch'), offList);
+  await page.click('#go-games');
+  await page.click('#gm-all');
+  await page.click('#gm-save');
+  await page.waitForSelector('[data-game]');
+  check(L + 'เปิด/ปิดเกม: ปุ่มเปิดทุกเกมคืนครบ 20', (await page.$$('[data-game]')).length === 20);
+
   // ---------- หมุนจอกลางเกม (แนวตั้ง ↔ แนวนอน) ทุกเกม ต้องไม่พัง ----------
   const vp = page.viewportSize();
   const ids = await page.$$eval('[data-game]', (e) => e.map((x) => x.dataset.game));

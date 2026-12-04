@@ -54,6 +54,7 @@
           : el('button', { class: 'btn sm cream', type: 'button', onclick: o.back }, '← กลับ')
       );
     }
+    if (o.gear) chip.append(el('button', { class: 'gear', type: 'button', id: 'go-games', 'aria-label': 'ตั้งค่าเปิด/ปิดเกม', onclick: () => A.gamesScreen(), html: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/></svg>' }));
     if (o.player != null) {
       const P = A.PLAYERS[o.player.i];
       chip.append(el('span', { class: 'pchip', style: { background: P.color, color: P.on } }, o.player.name));
@@ -101,8 +102,10 @@
   // ---------- หน้าหลัก ----------
   A.home = function () {
     screen(() => {
-      setBar({ title: '' });
-      const [f, ...rest] = A.games;
+      setBar({ title: '', gear: true });
+      const off = A.store.get('games:off', []) || [];
+      const vis = A.games.filter((x) => !off.includes(x.id));
+      const f = vis.find((x) => x.id === 'spotdiff'), rest = vis.filter((x) => x !== f);
       const bestTxt = (g) => (A.board.best(g.id) ? 'สถิติ ' + A.board.best(g.id) : '');
       const card = (g, i) =>
         el('button', { class: 'gcard', type: 'button', 'data-game': g.id, style: { background: g.color, color: g.on }, onclick: () => A.setup(g.id) },
@@ -119,8 +122,8 @@
             el('div', { class: 'sign' },
               el('div', { class: 'label' }, 'TOUCH ARCADE'),
               el('div', { class: 'display' }, 'ตู้เกมสัมผัส'),
-              el('div', { class: 'small' }, A.games.length + ' เกม · แตะอย่างเดียว · เล่นเดี่ยวหรือหลายคน')),
-            el('button', { class: 'gcard feature', type: 'button', 'data-game': f.id, style: { background: f.color, color: f.on }, onclick: () => A.setup(f.id) },
+              el('div', { class: 'small' }, vis.length + ' เกม · แตะอย่างเดียว · เล่นเดี่ยวหรือหลายคน')),
+            f && el('button', { class: 'gcard feature', type: 'button', 'data-game': f.id, style: { background: f.color, color: f.on }, onclick: () => A.setup(f.id) },
               el('div', { class: 'art', html: A.art.rings }),
               el('div', { class: 'meta', style: { justifyContent: 'center' } },
                 el('div', { class: 'label', style: { color: f.on, opacity: 0.8 } }, f.tag),
@@ -292,10 +295,13 @@
               hs.textContent = o.score;
               if (up) {
                 A.fx.bump(hs);
-                const hb = hs.getBoundingClientRect(), pb = host.getBoundingClientRect();
-                A.fx.burst(host, Math.max(20, hb.left - pb.left + 16), 8, { n: 8, spread: 46, size: 8, shapes: true });
-                A.fx.glow(host, +o.score - prev >= 5 ? '#F5A3B5' : '#F6C44B');
-                hs.animate([{ textShadow: '0 0 0 #F6C44B' }, { textShadow: '0 0 18px #F6C44B' }, { textShadow: '0 0 0 #F6C44B' }], { duration: 450 });
+                const now = performance.now();
+                if (now - (hs._t || 0) > 280) {
+                  hs._t = now;
+                  const hb = hs.getBoundingClientRect(), pb = host.getBoundingClientRect();
+                  A.fx.burst(host, Math.max(20, hb.left - pb.left + 16), 8, { n: 5, spread: 40, size: 8 });
+                  A.fx.glow(host, +o.score - prev >= 5 ? '#F5A3B5' : '#F6C44B');
+                }
               }
             }
             if ('extra' in o) he.textContent = o.extra;
@@ -464,6 +470,35 @@
       });
       view.append(el('div', { class: 'scroll' }, el('div', { class: 'col' }, tabs, body)));
       draw();
+    });
+  };
+
+  // ---------- เลือกเปิด/ปิดเกมที่แสดงในตู้ ----------
+  A.gamesScreen = function () {
+    screen(() => {
+      setBar({ title: 'เลือกเกมในตู้', back: A.home });
+      const off = new Set(A.store.get('games:off', []) || []);
+      const msg = el('div', { class: 'small', id: 'gm-msg' });
+      const rows = el('div', { class: 'col', style: { gap: '8px' } });
+      const count = () => A.games.length - off.size;
+      const draw = () => {
+        rows.innerHTML = '';
+        A.games.forEach((g) => {
+          const on = !off.has(g.id);
+          const b = el('button', { class: 'opt' + (on ? ' on' : ''), type: 'button', 'data-g': g.id, onclick: () => { if (off.has(g.id)) off.delete(g.id); else off.add(g.id); draw(); } }, on ? 'เปิด' : 'ปิด');
+          rows.append(el('div', { class: 'card row', style: { justifyContent: 'space-between', alignItems: 'center', background: g.color, color: g.on } }, el('div', { class: 'title' }, g.title), b));
+        });
+        msg.textContent = 'เปิดอยู่ ' + count() + ' จาก ' + A.games.length + ' เกม · กดบันทึกเพื่อใช้งาน';
+      };
+      draw();
+      view.append(el('div', { class: 'scroll' }, el('div', { class: 'col' },
+        el('div', { class: 'row' },
+          el('button', { class: 'btn cream', type: 'button', id: 'gm-all', onclick: () => { off.clear(); draw(); } }, 'เปิดทุกเกม'),
+          el('button', { class: 'btn teal', type: 'button', id: 'gm-save', onclick: () => {
+            if (count() < 1) { msg.textContent = 'ต้องเปิดอย่างน้อย 1 เกม'; return; }
+            A.store.set('games:off', [...off]); A.sfx('good'); A.home();
+          } }, 'บันทึก')),
+        msg, rows)));
     });
   };
 
