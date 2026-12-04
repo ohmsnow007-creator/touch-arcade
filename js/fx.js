@@ -5,6 +5,7 @@
   const COLORS = ['#E5402A', '#F6C44B', '#1E8A78', '#3B7DD8', '#F5A3B5', '#FFF3DA'];
   const reduce = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const SHAPES = ['polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)', 'polygon(50% 100%,0 40%,10% 10%,30% 0,50% 22%,70% 0,90% 10%,100% 40%)', 'polygon(50% 0,100% 100%,0 100%)'];
+  const themed = () => { const c = getComputedStyle(document.body); const l = ['--acc', '--acc2', '--p1', '--acc3', '--gold'].map((k) => c.getPropertyValue(k).trim()).filter(Boolean); return l.length ? l : COLORS; };
   const kill = (node, anim) => { anim.onfinish = anim.oncancel = () => node.remove(); };
 
   const fx = {
@@ -68,10 +69,10 @@
       if (reduce() || !parent) return;
       const box = el('div', { style: { position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: 60, overflow: 'hidden' } });
       parent.append(box);
-      const W = window.innerWidth, H = window.innerHeight;
+      const W = window.innerWidth, H = window.innerHeight, pal = themed();
       for (let i = 0; i < (A.prefs.lite ? Math.ceil((n || 60) / 3) : n || 60); i++) {
         const w = rand(7, 13), h = rand(10, 18), x0 = rand(0, W);
-        const p = el('div', { style: { position: 'absolute', left: x0 + 'px', top: '-20px', width: w + 'px', height: h + 'px', background: COLORS[i % COLORS.length], border: '1.5px solid #1A1410', borderRadius: '2px' } });
+        const p = el('div', { style: { position: 'absolute', left: x0 + 'px', top: '-20px', width: w + 'px', height: h + 'px', background: pal[i % pal.length], borderRadius: '2px' } });
         box.append(p);
         p.animate([
           { transform: 'translate(0,0) rotate(0deg)', opacity: 1 },

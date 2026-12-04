@@ -739,6 +739,67 @@ async function run(S) {
   await page.waitForSelector('[data-game]');
   check(L + 'เปิด/ปิดเกม: ปุ่มเปิดทุกเกมคืนครบ 20', (await page.$$('[data-game]')).length === 20);
 
+  // ---------- ธีม / ชื่องาน / PIN / หน้าจอพัก / ส่งออกรูป ----------
+  await page.evaluate(() => A.home());
+  await page.waitForSelector('#go-prefs');
+  check(L + 'หน้าแรกมีโลโก้ 33PHOTO', (await page.$('.sign img.logo')) !== null);
+  await page.click('#go-prefs');
+  for (const t of ['cyber', 'wedding', 'party', 'signature']) {
+    await page.click(`[data-theme="${t}"]`);
+    const ok = await page.evaluate((t) => document.body.dataset.theme === t && A.prefs.theme === t && getComputedStyle(document.body).getPropertyValue('--acc').trim().length > 3, t);
+    check(L + 'ธีม ' + t + ' สลับได้และจำค่า', ok);
+  }
+  await page.fill('#event-name', 'งานทดสอบ');
+  await page.evaluate(() => A.home());
+  check(L + 'ชื่องานแสดงที่หน้าแรก', /งานทดสอบ/.test(await page.textContent('.sign .display')));
+  await page.evaluate(() => A.store.del('event:name'));
+  // อัปโหลดรูปหน้าจอพัก
+  await page.click('#go-prefs');
+  await page.evaluate(async () => {
+    const mk = (w, h, c, type) => new Promise((r) => { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const x = cv.getContext('2d'); x.fillStyle = c; x.fillRect(0, 0, w, h); cv.toBlob((b) => r(new File([b], 'a.' + (type === 'image/png' ? 'png' : 'jpg'), { type })), type); });
+    const dt = new DataTransfer();
+    dt.items.add(await mk(800, 500, '#c33', 'image/jpeg'));
+    dt.items.add(await mk(500, 800, '#36c', 'image/png'));
+    const inp = document.getElementById('idle-file'); inp.files = dt.files; inp.dispatchEvent(new Event('change'));
+  });
+  await page.waitForFunction(() => document.querySelectorAll('.th').length === 2, null, { timeout: 8000 });
+  check(L + 'หน้าจอพัก: อัปโหลดรูป PNG/JPG ได้ 2 รูป', true);
+  await page.click('#idle-preview');
+  await page.waitForSelector('#attract .at-s');
+  await page.waitForTimeout(600);
+  check(L + 'หน้าจอพัก: สไลด์โชว์ขึ้นรูป', (await page.$$eval('#attract .at-s', (e) => e.some((x) => x.naturalWidth > 0))) === true);
+  await page.evaluate(() => document.getElementById('attract').click());
+  await page.waitForTimeout(300);
+  check(L + 'หน้าจอพัก: แตะแล้วกลับหน้าแรก ไม่แตะทะลุ', (await page.$('#attract')) === null && (await page.$$('[data-game]')).length === 20);
+  await page.click('#go-prefs');
+  await page.waitForSelector('.th button');
+  await page.click('.th button');
+  await page.click('.th button');
+  await page.waitForFunction(() => document.querySelectorAll('.th').length === 0);
+  await page.click('#idle-preview');
+  await page.waitForSelector('#attract .at-logo');
+  check(L + 'หน้าจอพัก: ไม่มีรูปแสดงโลโก้ 33PHOTO', true);
+  await page.evaluate(() => A.idle.hide());
+  // PIN
+  await page.evaluate(() => { A.store.set('pin', '2468'); A.home(); });
+  await page.click('#go-games');
+  await page.waitForSelector('#pin-modal');
+  for (const k of [1, 1, 1, 1]) await page.click(`.keys [data-k="${k}"]`);
+  await page.waitForTimeout(450);
+  check(L + 'PIN: รหัสผิดเข้าไม่ได้', (await page.$('#gm-save')) === null && (await page.$('#pin-modal')) !== null);
+  for (const k of [2, 4, 6, 8]) await page.click(`.keys [data-k="${k}"]`);
+  await page.waitForSelector('#gm-save');
+  check(L + 'PIN: รหัสถูกเข้าตั้งค่าเกมได้', true);
+  await page.evaluate(() => { A.store.del('pin'); });
+  // ส่งออกอันดับเป็นรูป
+  await page.evaluate(() => { A.board.add('whack', { name: 'ทดสอบ', score: 55, ts: 1, tag: '' }); A.scoreboard(); });
+  const png = await page.evaluate(async () => { const b = await A.exportBoard('whack'); return b && b.type === 'image/png' && b.size > 5000; });
+  check(L + 'สกอร์บอร์ด: บันทึกเป็นรูป PNG ได้', png === true);
+  await page.evaluate(() => A.games.forEach((g) => A.board.clear(g.id)));
+  await noErr(S, L + 'ธีม/หน้าจอพัก/PIN');
+  await page.evaluate(() => A.home());
+  await page.waitForSelector('[data-game]');
+
   // ---------- หมุนจอกลางเกม (แนวตั้ง ↔ แนวนอน) ทุกเกม ต้องไม่พัง ----------
   const vp = page.viewportSize();
   const ids = await page.$$eval('[data-game]', (e) => e.map((x) => x.dataset.game));

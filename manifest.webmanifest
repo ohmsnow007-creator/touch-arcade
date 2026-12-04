@@ -1,18 +1,36 @@
 {
-  "name": "ตู้เกมสัมผัส",
-  "short_name": "ตู้เกมสัมผัส",
-  "description": "11 เกมเล่นด้วยการสัมผัส มีสกอร์บอร์ด และเกมจับผิดภาพคู่บ่าวสาว",
+  "name": "33PHOTO GAME",
+  "short_name": "33PHOTO GAME",
+  "description": "ตู้เกมสัมผัสสำหรับงานแต่งและอีเวนต์ มี 20 เกม สกอร์บอร์ด และสไลด์โชว์หน้าจอพัก",
   "start_url": "./index.html",
   "scope": "./",
   "display": "fullscreen",
-  "display_override": ["fullscreen", "standalone"],
+  "display_override": [
+    "fullscreen",
+    "standalone"
+  ],
   "orientation": "any",
-  "background_color": "#F2EADB",
-  "theme_color": "#F2EADB",
+  "background_color": "#08090D",
+  "theme_color": "#08090D",
   "lang": "th",
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

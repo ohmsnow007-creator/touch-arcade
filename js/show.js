@@ -6,26 +6,7 @@
   const reduce = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const calm = () => reduce() || A.prefs.lite;
   const GOLD = ['#F6C44B', '#FFF3DA', '#E5402A', '#F5A3B5', '#3B7DD8', '#1E8A78'];
-
-  // ---------- ฉากหลัง: ลำแสงหมุน + กลีบ/หัวใจ/ประกายลอยขึ้น ----------
-  const HEART = 'M12 21 3.5 12.6A5.2 5.2 0 0 1 12 6.4a5.2 5.2 0 0 1 8.5 6.2z';
-  const STAR = 'M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z';
-  const PETAL = 'M12 2C18 8 18 16 12 22 6 16 6 8 12 2z';
-  function buildStage() {
-    if (document.getElementById('stage')) return;
-    const st = el('div', { id: 'stage', 'aria-hidden': 'true' },
-      el('i', { class: 'beam b1' }), el('i', { class: 'beam b2' }));
-    const kinds = [[HEART, '#F5A3B5'], [STAR, '#F6C44B'], [PETAL, '#FFF3DA'], [STAR, '#FFF3DA'], [HEART, '#E5402A'], [PETAL, '#F5A3B5']];
-    for (let i = 0; i < 16; i++) {
-      const [d, c] = kinds[i % kinds.length], s = rand(10, 26);
-      st.append(el('svg', {
-        class: 'fl', viewBox: '0 0 24 24', width: s, height: s,
-        style: { left: (i * 6.4 + rand(-3, 3)) + '%', animationDuration: rand(14, 26) + 's', animationDelay: -rand(0, 24) + 's', '--sw': rand(-40, 40) + 'px', '--rt': rand(-200, 200) + 'deg' },
-        html: '<path d="' + d + '" fill="' + c + '" fill-opacity=".55"/>',
-      }));
-    }
-    document.body.prepend(st);
-  }
+  const pal = () => { const c = getComputedStyle(document.body); return ['--acc', '--acc2', '--p1', '--acc3', '--gold'].map((k) => c.getPropertyValue(k).trim()).filter(Boolean); };
 
   // ---------- ประกายตอนแตะ (หน้าเมนูเท่านั้น) ----------
   let box = null, lastTap = 0;
@@ -35,7 +16,7 @@
     if (t - lastTap < 140) return;
     lastTap = t;
     if (!box) { box = el('div', { style: { position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: 70, overflow: 'hidden' } }); document.body.append(box); }
-    A.fx.burst(box, e.clientX, e.clientY, { n: 5, spread: 42, size: 9, colors: GOLD });
+    A.fx.burst(box, e.clientX, e.clientY, { n: 5, spread: 42, size: 9, colors: pal() });
   }
 
   // ---------- ดอกไม้ไฟ ----------
@@ -47,7 +28,7 @@
     for (let i = 0; i < n; i++) {
       setTimeout(() => {
         const x = rand(W * 0.15, W * 0.85), y = rand(H * 0.12, H * 0.5);
-        const cols = [GOLD[i % GOLD.length], '#FFF3DA', GOLD[(i + 2) % GOLD.length]];
+        const P = pal(), cols = [P[i % P.length], '#FFFFFF', P[(i + 2) % P.length]];
         // จรวดพุ่งขึ้น
         const r = el('div', { style: { position: 'absolute', left: x - 3 + 'px', top: H + 'px', width: '6px', height: '26px', borderRadius: '3px', background: 'linear-gradient(#FFF3DA,rgba(246,196,75,0))' } });
         b.append(r);
@@ -119,7 +100,6 @@
     v.animate([{ opacity: 0, transform: 'translateY(18px) scale(.985)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'ease-out' });
   }
 
-  A.show = { enterHome, enterResult, countTick, swap, buildStage };
-  buildStage();
+  A.show = { enterHome, enterResult, countTick, swap };
   addEventListener('pointerdown', tapSpark, { passive: true });
 })();

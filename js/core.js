@@ -3,7 +3,7 @@
   'use strict';
   const A = (window.A = { games: [], timeScale: 1, errors: [] });
 
-  window.addEventListener('error', (e) => A.errors.push(String(e.message)));
+  window.addEventListener('error', (e) => A.errors.push(String(e.message) + ' @' + String(e.filename || '').split('/').pop() + ':' + e.lineno));
   window.addEventListener('unhandledrejection', (e) => A.errors.push('promise: ' + String(e.reason)));
 
   // ---------- DOM ----------
@@ -89,7 +89,7 @@
   };
 
   // ---------- ตั้งค่าแอป ----------
-  A.prefs = Object.assign({ sound: true, vibrate: true, lite: false, kiosk: false }, A.store.get('prefs', {}));
+  A.prefs = Object.assign({ sound: true, vibrate: true, lite: false, kiosk: false, theme: 'signature' }, A.store.get('prefs', {}));
   A.savePrefs = () => A.store.set('prefs', A.prefs);
 
   // ---------- เสียง/สั่น ----------

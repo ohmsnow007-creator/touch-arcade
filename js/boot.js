@@ -30,4 +30,13 @@
     requestAnimationFrame(f);
   })();
   A.home();
+  // หน้าโหลด: รอให้โลโก้พร้อมและแสดงอย่างน้อย ~1.4 วินาที (ข้ามทันทีเมื่อรันเทสต์อัตโนมัติ)
+  (function () {
+    const sp = document.getElementById('splash');
+    if (!sp) return;
+    if (navigator.webdriver) { sp.classList.add('hide'); sp.style.transition = 'none'; return; }
+    const logo = sp.querySelector('.sp-logo');
+    const ready = logo && logo.decode ? logo.decode().catch(() => {}) : Promise.resolve();
+    Promise.all([ready, new Promise((r) => setTimeout(r, Math.max(0, 1400 - performance.now())))]).then(() => A.loader.hide());
+  })();
 })();

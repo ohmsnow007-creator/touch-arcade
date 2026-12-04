@@ -3,18 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#F2EADB">
+<meta name="theme-color" content="#08090D">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="ตู้เกมสัมผัส">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="33PHOTO GAME">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<title>ตู้เกมสัมผัส</title>
+<title>33PHOTO GAME · ตู้เกมสัมผัส</title>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+<div id="splash" aria-label="กำลังโหลด">
+  <img class="sp-logo" src="icons/logo.png" alt="33PHOTO GAME" draggable="false">
+  <div class="spin"><i></i><i></i><i></i></div>
+  <div class="sp-bar"><i></i></div>
+  <div class="sp-txt" id="sp-txt">กำลังโหลด</div>
+</div>
 <div id="app">
   <header id="bar"><div id="back"></div><div id="ttl"></div><div id="chip"></div></header>
   <main id="view"></main>
@@ -22,8 +28,10 @@
 <script src="js/core.js"></script>
 <script src="js/art.js"></script>
 <script src="js/fx.js"></script>
+<script src="js/theme.js"></script>
 <script src="js/shell.js"></script>
 <script src="js/show.js"></script>
+<script src="js/event.js"></script>
 <script src="js/games-quick.js"></script>
 <script src="js/games-puzzle.js"></script>
 <script src="js/games-versus.js"></script>

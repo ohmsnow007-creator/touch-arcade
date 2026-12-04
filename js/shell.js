@@ -55,7 +55,7 @@
           : el('button', { class: 'btn sm cream', type: 'button', onclick: o.back }, '← กลับ')
       );
     }
-    if (o.gear) chip.append(el('button', { class: 'gear', type: 'button', id: 'go-games', 'aria-label': 'ตั้งค่าเปิด/ปิดเกม', onclick: () => A.gamesScreen(), html: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/></svg>' }));
+    if (o.gear) chip.append(el('button', { class: 'gear', type: 'button', id: 'go-games', 'aria-label': 'ตั้งค่าเปิด/ปิดเกม', onclick: () => A.guard(() => A.gamesScreen()), html: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/></svg>' }));
     if (o.player != null) {
       const P = A.PLAYERS[o.player.i];
       chip.append(el('span', { class: 'pchip', style: { background: P.color, color: P.on } }, o.player.name));
@@ -121,8 +121,8 @@
         el('div', { class: 'scroll' },
           el('div', { class: 'col' },
             el('div', { class: 'sign' },
-              el('div', { class: 'label' }, 'TOUCH ARCADE'),
-              el('div', { class: 'display' }, 'ตู้เกมสัมผัส'),
+              el('img', { class: 'logo', src: 'icons/logo.png', alt: '33PHOTO GAME', draggable: 'false' }),
+              el('div', { class: 'display' }, String(A.store.get('event:name', '') || '').trim() || 'ตู้เกมสัมผัส'),
               el('div', { class: 'small' }, vis.length + ' เกม · แตะอย่างเดียว · เล่นเดี่ยวหรือหลายคน')),
             f && el('button', { class: 'gcard feature', type: 'button', 'data-game': f.id, style: { background: f.color, color: f.on }, onclick: () => A.setup(f.id) },
               el('div', { class: 'art', html: A.art.rings }),
@@ -134,7 +134,7 @@
             el('div', { class: 'grid' }, rest.map(card)),
             el('div', { class: 'row' },
               el('button', { class: 'btn cream', type: 'button', id: 'go-board', onclick: () => A.scoreboard() }, 'สกอร์บอร์ด'),
-              el('button', { class: 'btn cream', type: 'button', id: 'go-prefs', onclick: () => A.prefsScreen() }, 'ตั้งค่าแอป')))));
+              el('button', { class: 'btn cream', type: 'button', id: 'go-prefs', onclick: () => A.guard(() => A.prefsScreen()) }, 'ตั้งค่าแอป')))));
       if (A.show) A.show.enterHome();
     });
   };
@@ -469,13 +469,17 @@
           body.append(el('table', { class: 'sb', id: 'sb-table' },
             el('tr', null, el('th', null, '#'), el('th', null, 'ชื่อ'), el('th', null, 'ตั้งค่า'), el('th', null, 'เมื่อ'), el('th', { style: { textAlign: 'right' } }, 'คะแนน')),
             list.map((e, i) => el('tr', null, el('td', null, i + 1), el('td', null, e.name), el('td', { class: 'small' }, e.tag || ''), el('td', { class: 'small' }, A.fmtDate(e.ts)), el('td', { class: 'r' }, e.score)))));
-          body.append(el('div', null, A.confirmBtn('ล้างสกอร์บอร์ดเกมนี้', 'แตะอีกครั้งเพื่อล้าง', 'cream', () => { A.board.clear(cur); draw(); })));
+          body.append(el('div', null, A.confirmBtn('ล้างสกอร์บอร์ดเกมนี้', 'แตะอีกครั้งเพื่อล้าง', 'cream', () => A.guard(() => { A.board.clear(cur); draw(); }))));
         }
       };
       A.games.filter((x) => !x.studio).forEach((g) => {
         tabs.append(el('button', { class: 'opt', type: 'button', 'data-id': g.id, onclick: () => { cur = g.id; draw(); } }, g.title));
       });
-      view.append(el('div', { class: 'scroll' }, el('div', { class: 'col' }, tabs, body)));
+      const tools = el('div', { class: 'row' },
+        el('button', { class: 'btn sm', type: 'button', id: 'sb-img', onclick: () => A.exportBoard(cur) }, 'บันทึกเป็นรูป (เกมนี้)'),
+        el('button', { class: 'btn sm cream', type: 'button', id: 'sb-img-all', onclick: () => A.exportBoard(null) }, 'รูปสรุปทุกเกม'),
+        A.confirmBtn('ล้างอันดับทั้งงาน', 'แตะอีกครั้งเพื่อล้างทุกเกม', 'cream', () => A.guard(() => { A.games.forEach((g) => A.board.clear(g.id)); draw(); })));
+      view.append(el('div', { class: 'scroll' }, el('div', { class: 'col' }, tabs, body, tools)));
       draw();
     });
   };
@@ -571,6 +575,7 @@
       };
       drawInstall();
       view.append(el('div', { class: 'scroll' }, el('div', { class: 'col' },
+        A.prefsExtras(),
         el('div', { class: 'card col', style: { gap: '14px' } }, el('div', { class: 'label' }, 'เสียงและการสั่น'), toggle('sound', 'เสียงเอฟเฟกต์'), toggle('vibrate', 'สั่นเมื่อพลาด/ชนะ (ถ้าเครื่องรองรับ)')),
         el('div', { class: 'card col', style: { gap: '14px' } }, el('div', { class: 'label' }, 'ความลื่นไหล / โหมดตู้'),
           el('div', { class: 'row', style: { justifyContent: 'space-between' } }, el('div', { class: 'body' }, 'โหมดลื่นสุด (ลดเอฟเฟกต์หนัก)'),
