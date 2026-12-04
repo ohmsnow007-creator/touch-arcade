@@ -29,6 +29,8 @@
         A.sfx(d > 0 ? 'good' : 'bad');
         const pc = A.fx.at(host, c.el), py = pc.y - c.el.clientHeight * 0.15;
         A.fx.float(host, pc.x, py, (d > 0 ? '+' : '') + d, d > 0 ? '#F6C44B' : '#E5402A');
+        A.fx.hammer(host, pc.x + c.el.clientWidth * 0.18, py - c.el.clientHeight * 0.1, c.el.clientWidth * 0.62);
+        if (d > 0) A.fx.dizzy(host, pc.x, py - c.el.clientHeight * 0.18, c.el.clientWidth * 0.5);
         if (d > 0) { A.fx.burst(host, pc.x, py, { n: d === 3 ? 16 : 9, colors: d === 3 ? ['#F6C44B', '#FFF3DA', '#E5402A'] : ['#FFF3DA', '#F5A3B5', '#8A5A36'], spread: c.el.clientWidth * 0.6 }); A.fx.ring(host, pc.x, py, '#FFF3DA', c.el.clientWidth * 0.5); }
         else { A.fx.shake(host, 8); A.fx.flash(host, '#E5402A'); A.fx.burst(host, pc.x, py, { n: 14, colors: ['#F6C44B', '#E5402A', '#2B2420'], spread: c.el.clientWidth * 0.8 }); }
         const node = c.el.querySelector('.crit:not(.gone)');
@@ -229,6 +231,7 @@
           an.onfinish = () => h.remove();
         });
         A.fx.burst(host, o.x, o.y, { n: 9, colors: [A.art.FRUIT_JUICE[o.fi], '#FFF3DA'], spread: o.r * 2, size: 8 });
+        A.fx.streak(host, o.x, o.y, o.r * 3.4, ang || 0, A.art.FRUIT_JUICE[o.fi]);
         splat(o);
       };
       const boom = (o) => {
@@ -243,7 +246,7 @@
         objs = objs.filter((o) => {
           if (A.distSeg(o.x, o.y, last.x, last.y, x, y) <= o.r + 8) {
             if (o.bomb) { lost++; boom(o); pop(o.x, o.y, '−♥', '#E5402A'); }
-            else { count++; sx += o.x; sy += o.y; splitFruit(o); }
+            else { count++; sx += o.x; sy += o.y; splitFruit(o, Math.atan2(y - last.y, x - last.x)); }
             o.node.remove();
             return false;
           }

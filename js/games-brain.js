@@ -216,7 +216,7 @@
             cards[a].matched = cards[b].matched = true; matched++; streak++;
             const gain = 10 + (streak - 1) * 5;
             score += gain; hud(); A.sfx('good');
-            [a, b].forEach((k) => { nodes[k].classList.add('done'); const pc = A.fx.at(host, nodes[k]); A.fx.burst(host, pc.x, pc.y, { n: 8, spread: 60 }); });
+            [a, b].forEach((k) => { nodes[k].classList.add('done'); A.fx.shine(nodes[k].querySelector('.front') || nodes[k]); const pc = A.fx.at(host, nodes[k]); A.fx.burst(host, pc.x, pc.y, { n: 8, spread: 60 }); });
             const pa = A.fx.at(host, nodes[a]), pb = A.fx.at(host, nodes[b]);
             A.fx.float(host, (pa.x + pb.x) / 2, (pa.y + pb.y) / 2, '+' + gain, '#F6C44B');
             if (streak >= 3) A.fx.shout(host, 'ต่อเนื่อง ×' + streak + '!', '#F6C44B');

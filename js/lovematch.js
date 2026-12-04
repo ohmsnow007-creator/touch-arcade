@@ -143,7 +143,7 @@
             cards[a].matched = cards[b].matched = true; matched++; streak++; best = Math.max(best, streak);
             const gain = 20 + (streak - 1) * 10;
             score += gain; hud(); A.sfx('good');
-            [a, b].forEach((k) => { nodes[k].classList.add('done'); const pc = A.fx.at(host, nodes[k]); A.fx.pop(host, pc.x, pc.y, null, '#F6C44B'); });
+            [a, b].forEach((k) => { nodes[k].classList.add('done'); A.fx.shine(nodes[k].querySelector('.front') || nodes[k]); const pc = A.fx.at(host, nodes[k]); A.fx.pop(host, pc.x, pc.y, null, '#F6C44B'); });
             const pa = A.fx.at(host, nodes[a]), pb = A.fx.at(host, nodes[b]);
             A.fx.float(host, (pa.x + pb.x) / 2, (pa.y + pb.y) / 2, '+' + gain, '#F6C44B', true);
             if (streak >= 2) A.fx.shout(host, 'COMBO ×' + streak, streak >= 4 ? '#F5A3B5' : '#F6C44B');

@@ -108,7 +108,7 @@
     o.connect(g); g.connect(ac.destination);
     o.start(t); o.stop(t + dur + 0.02);
   }
-  A.sfx = function (kind) {
+  A.sfx = function (kind, arg) {
     try {
       if (A.prefs.vibrate && navigator.vibrate && (kind === 'bad' || kind === 'win')) navigator.vibrate(kind === 'bad' ? 50 : [40, 40, 80]);
       if (!A.prefs.sound) return;
@@ -117,6 +117,9 @@
       if (kind === 'good') tone(740, 0.07, 'triangle', 0.08);
       else if (kind === 'bad') tone(150, 0.16, 'sawtooth', 0.06);
       else if (kind === 'tick') tone(520, 0.05, 'square', 0.03);
+      else if (kind === 'go') [392, 523, 784].forEach((f, i) => tone(f, 0.12, 'square', 0.04, i * 0.07));
+      else if (kind === 'combo') { const k = Math.min(arg || 3, 16); [0, 1, 2].forEach((i) => tone(523 * Math.pow(2, (k + i * 4) / 24), 0.09, 'triangle', 0.07, i * 0.06)); }
+      else if (kind === 'beep') tone(arg === 1 ? 1046 : 880, 0.09, 'square', 0.035);
       else if (kind === 'win') [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.14, 'triangle', 0.08, i * 0.1));
     } catch (e) { /* เสียงไม่ทำงานก็เล่นต่อได้ */ }
   };

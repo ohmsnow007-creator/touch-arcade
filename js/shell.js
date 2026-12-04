@@ -268,14 +268,17 @@
       const he = el('div', { class: 'title', id: 'he' });
       const ht = el('div', { class: 'num', id: 'ht' }, '');
       const hb = el('i');
+      const streakEl = el('b', { class: 'streak', id: 'streak' });
       const hud = el('div', { id: 'hud' },
         el('div', { class: 'hr' },
-          el('div', null, el('div', { class: 'label' }, 'คะแนน'), hs), he,
+          el('div', null, el('div', { class: 'label' }, 'คะแนน'), el('div', { class: 'hsw' }, hs, streakEl)), he,
           el('div', { style: { textAlign: 'right' } }, el('div', { class: 'label' }, 'เวลา'), ht)),
         el('div', { class: 'bar' }, hb));
       const host = el('div', { id: 'host', class: (g.plain ? 'plain ' : '') + 'f-' + g.id });
       if (!g.hud) hud.style.display = 'none';
       view.append(hud, host);
+      const juiceScore = A.juice.scorer(g, host, hs, streakEl);
+      if (!g.studio) A.juice.start(g, host);
 
       const add = (f) => L.disposers.push(f);
       add(() => { L.dead = true; });
@@ -287,13 +290,18 @@
           if (L.ended) return;
           L.ended = true;
           dispose(L);
-          handleEnd(run, res);
+          // หมดเวลา: ค้างจอไว้ให้เห็นป้าย "หมดเวลา!" ครู่หนึ่งก่อนไปหน้าสรุป
+          if (L.timeUp) {
+            host.classList.add('over');
+            setTimeout(() => { if (live === L) handleEnd(run, res); }, A.timeUpMs != null ? A.timeUpMs : 950);
+          } else handleEnd(run, res);
         },
         hud: {
           set(o) {
             if ('score' in o) {
               const prev = +hs.textContent || 0, up = +o.score > prev;
               hs.textContent = o.score;
+              if (+o.score !== prev) juiceScore(+o.score - prev);
               if (up) {
                 A.fx.bump(hs);
                 const now = performance.now();
@@ -301,7 +309,7 @@
                   hs._t = now;
                   const hb = hs.getBoundingClientRect(), pb = host.getBoundingClientRect();
                   A.fx.burst(host, Math.max(20, hb.left - pb.left + 16), 8, { n: 5, spread: 40, size: 8 });
-                  A.fx.glow(host, +o.score - prev >= 5 ? '#F5A3B5' : '#F6C44B');
+                  A.fx.glow(host, +o.score - prev >= 5 ? 'var(--acc3)' : 'var(--acc2)');
                 }
               }
             }
@@ -336,7 +344,7 @@
           const upd = (left) => {
             ctx.left = left;
             const t = Math.ceil(left);
-            if (ht._v !== t) { ht._v = t; ht.textContent = t; }
+            if (ht._v !== t) { ht._v = t; ht.textContent = t; A.juice.tick(host, ht, t); }
             hb.style.transform = 'translateX(' + -(1 - left / sec) * 100 + '%)';
             hb.style.opacity = left / sec < 0.25 ? '.9' : '1'; hb.classList.toggle('low', left / sec < 0.25);
           };
@@ -344,7 +352,7 @@
           const id = setInterval(() => {
             const left = Math.max(0, sec - ((performance.now() - t0) * A.timeScale) / 1000);
             upd(left);
-            if (left <= 0 && !fin) { fin = true; clearInterval(id); done(); }
+            if (left <= 0 && !fin) { fin = true; clearInterval(id); L.timeUp = true; A.juice.timeUp(host); done(); L.timeUp = false; }
           }, 100);
           add(() => clearInterval(id));
         },

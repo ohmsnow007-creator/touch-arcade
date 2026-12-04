@@ -356,6 +356,7 @@
         A.sfx('good');
         ctx.hud.set({ score: placed * 10, extra: placed + '/' + N });
         A.fx.pop(host, p.tx + geo.m + geo.cw / 2, p.ty + geo.m + geo.ch / 2, '+10', '#F6C44B');
+        A.fx.ring(host, p.tx + geo.m + geo.cw / 2, p.ty + geo.m + geo.ch / 2, '#FFFFFF', Math.min(geo.cw, geo.ch));
         if (placed === N) win();
       }
       function win() {
@@ -499,6 +500,13 @@
             p.status.textContent = off < p.w * 0.35 ? '' : 'เอียงแล้วนะ';
           }
           ctx.hud.set({ score: score(), extra: p.layers.length + ' ชั้น' });
+          L.node.animate([{ transform: 'scale(1.12,.78)' }, { transform: 'scale(.96,1.06)', offset: 0.5 }, { transform: 'none' }], { duration: 340, easing: 'ease-out' });
+          if (p.layers.length % 5 === 0) {
+            A.fx.shout(host, p.layers.length + ' ชั้นแล้ว!', '#F5A3B5');
+            A.fx.burst(host, pc.x, pc.y, { n: 22, spread: 150, size: 11 });
+            A.fx.ring(host, pc.x, pc.y, '#F6C44B', 120);
+            A.sfx('combo', p.layers.length);
+          }
           const wob = clamp(off / p.w, 0, 1) * 4 + 0.6;
           p.stack.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(' + wob + 'deg)' }, { transform: 'rotate(' + -wob * 0.7 + 'deg)' }, { transform: 'rotate(0)' }], { duration: 520, easing: 'ease-out' });
           p.speedBase = Math.min(0.8, p.layers.length * 0.035);

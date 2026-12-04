@@ -5,7 +5,7 @@
   const { el, rand } = A;
   const reduce = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const calm = () => reduce() || A.prefs.lite;
-  const pal = () => { const c = getComputedStyle(document.body); return ['--acc', '--acc2', '--p1', '--acc3', '--gold'].map((k) => c.getPropertyValue(k).trim()).filter(Boolean); };
+  const pal = () => (A.theme && A.theme.pal) || ['#F6C44B', '#FFF3DA', '#E5402A'];
 
   // ---------- ประกายตอนแตะ (หน้าเมนูเท่านั้น) ----------
   let box = null, lastTap = 0;

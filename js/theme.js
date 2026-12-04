@@ -28,6 +28,8 @@
       v.p.forEach((c, i) => s.setProperty('--p' + (i + 1), c));
       const m = document.querySelector('meta[name=theme-color]');
       if (m) m.content = v.bg;
+      theme.v = v;
+      theme.pal = [v.acc, v.acc2, '#FFFFFF', v.acc3, v.gold];
       if (save) { A.prefs.theme = id; A.savePrefs(); }
     },
   };
