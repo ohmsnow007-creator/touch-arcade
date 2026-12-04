@@ -21,6 +21,7 @@
     document.body.classList.remove('playing');
     view.innerHTML = '';
     fn();
+    if (A.show) A.show.swap();
   }
   A._screen = screen;
 
@@ -134,6 +135,7 @@
             el('div', { class: 'row' },
               el('button', { class: 'btn cream', type: 'button', id: 'go-board', onclick: () => A.scoreboard() }, 'สกอร์บอร์ด'),
               el('button', { class: 'btn cream', type: 'button', id: 'go-prefs', onclick: () => A.prefsScreen() }, 'ตั้งค่าแอป')))));
+      if (A.show) A.show.enterHome();
     });
   };
 
@@ -242,7 +244,9 @@
       const p = playerOf(run);
       setBar({ title: run.g.title, back: A.home, player: p });
       const b = el('b', null, '3');
-      view.append(el('div', { class: 'count', id: 'count' }, b, el('div', { class: 'label' }, 'เตรียมตัว')));
+      view.append(el('div', { class: 'count', id: 'count' },
+        el('div', { class: 'cd-art', html: A.art.illus(run.g.id) }), b, el('div', { class: 'label' }, 'เตรียมตัว')));
+      if (A.show) A.show.countTick(b);
       const L = { disposers: [], ended: false };
       live = L;
       let v = 3;
@@ -250,7 +254,7 @@
       const id = setInterval(() => {
         v--;
         if (v <= 0) { clearInterval(id); play(run); }
-        else { b.textContent = v; A.sfx('tick'); }
+        else { b.textContent = v; A.sfx('tick'); if (A.show) A.show.countTick(b); }
       }, A.countMs || 700);
       L.disposers.push(() => clearInterval(id));
     });
@@ -422,7 +426,8 @@
       const headline = list.length === 1
         ? (list[0] > prevBest ? 'สถิติใหม่!' : 'จบเกม')
         : winners.length > 1 ? 'เสมอกัน' : run.names[winners[0]] + ' ชนะ';
-      setTimeout(() => { if (top > 0 && (list.length > 1 ? winners.length === 1 : list[0] > prevBest)) A.fx.confetti(document.body, 70); }, 250);
+      const won = top > 0 && (list.length > 1 ? winners.length === 1 : list[0] > prevBest);
+      setTimeout(() => { if (won) A.fx.confetti(document.body, 90); }, 250);
       const order = list.map((v, i) => ({ v, i })).sort((a, b) => b.v - a.v);
       view.append(
         el('div', { class: 'scroll' },
@@ -442,6 +447,7 @@
               el('button', { class: 'btn cream', type: 'button', onclick: () => A.scoreboard(g.id) }, 'สกอร์บอร์ด'),
               el('button', { class: 'btn cream', type: 'button', onclick: () => A.setup(g.id) }, 'เปลี่ยนตั้งค่า'),
               el('button', { class: 'btn cream', type: 'button', onclick: A.home }, 'หน้าหลัก')))));
+      if (A.show) A.show.enterResult(won);
     });
   }
 
