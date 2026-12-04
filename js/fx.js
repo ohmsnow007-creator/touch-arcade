@@ -4,6 +4,7 @@
   const { el, rand } = A;
   const COLORS = ['#E5402A', '#F6C44B', '#1E8A78', '#3B7DD8', '#F5A3B5', '#FFF3DA'];
   const reduce = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const SHAPES = ['polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)', 'polygon(50% 100%,0 40%,10% 10%,30% 0,50% 22%,70% 0,90% 10%,100% 40%)', 'polygon(50% 0,100% 100%,0 100%)'];
   const kill = (node, anim) => { anim.onfinish = anim.oncancel = () => node.remove(); };
 
   const fx = {
@@ -15,7 +16,8 @@
         const a = (i / n) * Math.PI * 2 + rand(-0.3, 0.3), d = rand(spread * 0.5, spread), s = rand(size * 0.6, size * 1.2);
         const p = el('div', { class: 'abs none', style: {
           left: x - s / 2 + 'px', top: y - s / 2 + 'px', width: s + 'px', height: s + 'px', zIndex: 18,
-          background: cols[i % cols.length], border: '1.5px solid #1A1410', borderRadius: i % 3 === 0 ? '2px' : '50%' } });
+          background: cols[i % cols.length], border: '1.5px solid #1A1410', borderRadius: i % 3 === 0 ? '2px' : '50%',
+          clipPath: o.shapes !== false && i % 2 ? SHAPES[(i >> 1) % SHAPES.length] : 'none' } });
         host.append(p);
         kill(p, p.animate([
           { transform: 'translate(0,0) scale(1) rotate(0)', opacity: 1 },
@@ -79,6 +81,20 @@
       setTimeout(() => box.remove(), 4200);
     },
     // ตัวหนังสือใหญ่กลางสนาม (COMBO / ดีมาก)
+    // ฉลองคะแนน: ประกาย+วงแหวน+ตัวเลข ที่จุดหนึ่ง (ใช้ได้ทุกเกม)
+    pop(host, x, y, text, color) {
+      if (!host) return;
+      fx.burst(host, x, y, { n: 12, spread: 70, size: 10, shapes: true, colors: color ? [color, '#FFF3DA', '#F6C44B'] : null });
+      fx.ring(host, x, y, color || '#F6C44B', 46);
+      if (text) fx.float(host, x, y - 16, text, color || '#F6C44B', true);
+    },
+    // ขอบจอเรืองแสงสั้นๆ ตอนได้คะแนน
+    glow(host, color) {
+      if (reduce() || !host) return;
+      const f = el('div', { class: 'fill none', style: { zIndex: 15, boxShadow: 'inset 0 0 40px 6px ' + (color || '#F6C44B'), opacity: 0, borderRadius: 'inherit' } });
+      host.append(f);
+      kill(f, f.animate([{ opacity: 0.8 }, { opacity: 0 }], { duration: 380 }));
+    },
     shout(host, text, color) {
       if (!host) return;
       const b = el('div', { class: 'abs none center', style: { inset: 0, zIndex: 19 } },

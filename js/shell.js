@@ -200,7 +200,7 @@
             hint,
             el('div', { class: 'row' },
               startBtn,
-              el('button', { class: 'btn cream', type: 'button', onclick: () => A.scoreboard(id) }, 'สกอร์บอร์ด')))));
+              g.studio ? null : el('button', { class: 'btn cream', type: 'button', onclick: () => A.scoreboard(id) }, 'สกอร์บอร์ด')))));
       startBtn.addEventListener('click', () => {
         save();
         A.start(g, S, n);
@@ -212,7 +212,8 @@
   // ---------- ลำดับการเล่น ----------
   A.start = function (g, S, n) {
     const run = { g, S: Object.assign({}, S), n, names: A.names().slice(0, n), cur: 0, scores: [], session: {} };
-    if (g.kind === 'solo' && n > 1) readyScreen(run);
+    if (g.studio) play(run);
+    else if (g.kind === 'solo' && n > 1) readyScreen(run);
     else countdown(run);
   };
 
@@ -257,7 +258,7 @@
       const g = run.g;
       const L = { disposers: [], ended: false };
       live = L;
-      setBar({ title: g.title, back: A.home, confirm: true, player: playerOf(run) });
+      setBar({ title: g.title, back: A.home, confirm: !g.studio, player: playerOf(run) });
       document.body.classList.add('playing');
       const hs = el('div', { class: 'num', id: 'hs' }, '0');
       const he = el('div', { class: 'title', id: 'he' });
@@ -287,9 +288,15 @@
         hud: {
           set(o) {
             if ('score' in o) {
-              const up = +o.score > (+hs.textContent || 0);
+              const prev = +hs.textContent || 0, up = +o.score > prev;
               hs.textContent = o.score;
-              if (up) A.fx.bump(hs);
+              if (up) {
+                A.fx.bump(hs);
+                const hb = hs.getBoundingClientRect(), pb = host.getBoundingClientRect();
+                A.fx.burst(host, Math.max(20, hb.left - pb.left + 16), 8, { n: 8, spread: 46, size: 8, shapes: true });
+                A.fx.glow(host, +o.score - prev >= 5 ? '#F5A3B5' : '#F6C44B');
+                hs.animate([{ textShadow: '0 0 0 #F6C44B' }, { textShadow: '0 0 18px #F6C44B' }, { textShadow: '0 0 0 #F6C44B' }], { duration: 450 });
+              }
             }
             if ('extra' in o) he.textContent = o.extra;
           },
@@ -435,7 +442,7 @@
   A.scoreboard = function (id) {
     screen(() => {
       setBar({ title: 'สกอร์บอร์ด', back: id ? () => A.setup(id) : A.home });
-      let cur = id || A.games[0].id;
+      let cur = id && !A.byId(id).studio ? id : A.games.find((x) => !x.studio).id;
       const tabs = el('div', { class: 'row' });
       const body = el('div', { class: 'card col', style: { gap: '12px' } });
       const draw = () => {
@@ -452,7 +459,7 @@
           body.append(el('div', null, A.confirmBtn('ล้างสกอร์บอร์ดเกมนี้', 'แตะอีกครั้งเพื่อล้าง', 'cream', () => { A.board.clear(cur); draw(); })));
         }
       };
-      A.games.forEach((g) => {
+      A.games.filter((x) => !x.studio).forEach((g) => {
         tabs.append(el('button', { class: 'opt', type: 'button', 'data-id': g.id, onclick: () => { cur = g.id; draw(); } }, g.title));
       });
       view.append(el('div', { class: 'scroll' }, el('div', { class: 'col' }, tabs, body)));

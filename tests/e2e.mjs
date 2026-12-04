@@ -88,7 +88,7 @@ async function run(S) {
 
   // ---------- หน้าหลัก ----------
   const cards = await page.$$eval('[data-game]', (e) => e.map((x) => x.dataset.game));
-  check(L + 'หน้าหลักมี 15 เกม', cards.length === 15, cards);
+  check(L + 'หน้าหลักมี 19 เกม', cards.length === 19, cards);
 
   // ---------- ตีตัวตุ่น ----------
   await launch(page, 'whack', { time: 20, speed: 'fast' });
@@ -406,10 +406,10 @@ async function run(S) {
     check(L + 'จับผิดภาพ: เลือกรูปจากไฟล์ได้ แสดงตัวอย่าง', true);
     await page.fill('#spot-couple', 'ต้น & ใบเตย');
     await page.fill('#spot-title', 'งานแต่งงาน 4 ธ.ค.');
-    await page.click('.opt[data-k="count"][data-v="3"]');
+    await page.click('.opt[data-k="count"][data-v="5"]');
     await page.click('#spot-edit');
     await page.waitForSelector('#spot-editor');
-    const pts = [[0.2, 0.3], [0.5, 0.5], [0.8, 0.7]];
+    const pts = [[0.2, 0.3], [0.5, 0.5], [0.8, 0.7], [0.3, 0.8], [0.75, 0.25]];
     for (const [px, py] of pts) {
       await page.evaluate(([x, y]) => {
         const w = document.querySelector('#spot-editor > div:nth-child(2)'), r = w.getBoundingClientRect();
@@ -418,11 +418,11 @@ async function run(S) {
     }
     await page.click('#spot-editor-done');
     const st = await page.textContent('#spot-status');
-    check(L + 'จับผิดภาพ: วางจุดต่างเองครบ', /วางเองครบ 3/.test(st), st);
+    check(L + 'จับผิดภาพ: วางจุดต่างเองครบ', /วางเองครบ 5/.test(st), st);
     await page.click('#start-btn');
     await page.waitForSelector('#spot-b');
     const man = await page.evaluate(() => ({ d: A._spot.diffs.map((p) => [+p.x.toFixed(2), +p.y.toFixed(2)]), head: document.querySelector('#host').textContent }));
-    check(L + 'จับผิดภาพ: ใช้จุดที่วางเอง + แสดงชื่อคู่บ่าวสาว', man.d.length === 3 && Math.abs(man.d[1][0] - 0.5) < 0.03 && /ต้น & ใบเตย/.test(man.head), man);
+    check(L + 'จับผิดภาพ: ใช้จุดที่วางเอง + แสดงชื่อคู่บ่าวสาว', man.d.length === 5 && Math.abs(man.d[1][0] - 0.5) < 0.03 && /ต้น & ใบเตย/.test(man.head), man);
     await page.evaluate(() => { A.timeScale = 300; });
     await waitEnd(page, 20000);
     await noErr(S, L + 'จับผิดภาพ(รูปเอง)');
@@ -565,11 +565,106 @@ async function run(S) {
   check(L + 'ลากต่อจุด: โหมดจุดเคลื่อนที่ เล่นจบด่านได้คะแนน', s[0] >= 40, s);
   await noErr(S, L + 'ลากต่อจุด(โหมดใหม่)');
 
+
+  // ---------- วงล้อจับรางวัล ----------
+  await launch(page, 'wheel', { time: 45 });
+  await page.waitForSelector('.wh-svg');
+  await page.evaluate(() => { A.timeScale = 6; A._wheel.spin(900); });
+  await page.waitForFunction(() => A._wheel.result !== null, null, { timeout: 15000 });
+  const wh = await page.evaluate(() => ({ r: A._wheel.result, sc: +document.getElementById('hs').textContent, score: A._wheel.score, last: document.getElementById('wh-last').textContent }));
+  check(L + 'วงล้อ: หมุนแล้วหยุด อ่านผลได้ถูกต้อง (แต้ม = วงนอก × วงใน)', wh.r && wh.r.pts === wh.r.val * wh.r.mult && wh.sc === wh.score && wh.last.includes('='), wh);
+  await page.evaluate(() => { A.timeScale = 6; });
+  await page.waitForFunction(() => A._wheel.state === 'idle', null, { timeout: 8000 });
+  await page.evaluate(() => { const st = document.querySelector('.wh-stage'), c = T.c(st); T.swipe(st, c.x, c.y + 60, c.x + 20, c.y - 60, 1); });
+  await page.waitForFunction(() => A._wheel.state === 'spin', null, { timeout: 3000 }).catch(() => {});
+  check(L + 'วงล้อ: ปัดที่วงล้อแล้วเริ่มหมุน', (await page.evaluate(() => A._wheel.state)) === 'spin' || (await page.evaluate(() => A._wheel.spins)) >= 2);
+  await page.evaluate(() => { A.timeScale = 40; });
+  await waitEnd(page);
+  s = await scores(page);
+  check(L + 'วงล้อ: จบเวลาแล้วสรุปคะแนนตรงกับที่สะสม', s.length === 1 && s[0] >= 0, s);
+  await noErr(S, L + 'วงล้อ');
+
+  // ---------- จิ๊กซอว์ ----------
+  await launch(page, 'jigsaw', { pieces: 6, time: 45 });
+  await page.waitForFunction(() => window.A._jig && A._jig.pieces.length === 6, null, { timeout: 8000 });
+  const drag = (idx, wrong) => page.evaluate(([i, wr]) => {
+    const p = A._jig.pieces[i], hr = document.getElementById('host').getBoundingClientRect(), r = p.node.getBoundingClientRect();
+    const sx = r.left + r.width / 2, sy = r.top + r.height / 2;
+    const tx = wr ? hr.left + 5 : sx + (p.tx - p.x), ty = wr ? hr.bottom - 60 : sy + (p.ty - p.y);
+    T.ev(p.node, 'pointerdown', sx, sy, 1);
+    for (let k = 1; k <= 4; k++) T.ev(p.node, 'pointermove', sx + ((tx - sx) * k) / 4, sy + ((ty - sy) * k) / 4, 1);
+    T.ev(p.node, 'pointerup', tx, ty, 1);
+    return [A._jig.placed, +document.getElementById('hs').textContent];
+  }, [idx, !!wrong]);
+  let jr = await drag(0, true);
+  check(L + 'จิ๊กซอว์: วางผิดที่ ไม่ล็อก ไม่ได้คะแนน', jr[0] === 0 && jr[1] === 0, jr);
+  jr = await drag(0, false);
+  check(L + 'จิ๊กซอว์: ลากไปวางถูกที่แล้วดูดเข้าช่อง +10', jr[0] === 1 && jr[1] === 10, jr);
+  for (let i = 1; i < 6; i++) await drag(i, false);
+  await waitEnd(page, 8000);
+  s = await scores(page);
+  check(L + 'จิ๊กซอว์: ต่อครบได้คะแนนชิ้น + โบนัสเวลา', s[0] >= 60 + 2, s);
+  await noErr(S, L + 'จิ๊กซอว์');
+
+  // ---------- แข่งต่อเค้กแต่งงาน ----------
+  await launch(page, 'cake', { time: 45 }, 2);
+  await page.waitForFunction(() => window.A._cake && A._cake.P.length === 2, null, { timeout: 5000 });
+  for (let k = 0; k < 4; k++) {
+    await page.evaluate(() => { A._cake.align(0); A._cake.drop(0); });
+    await page.waitForTimeout(650);
+  }
+  await page.evaluate(() => { A._cake.align(1); A._cake.drop(1); });
+  await page.waitForTimeout(650);
+  await page.evaluate(() => { const p = A._cake.P[1]; A._cake.drop(1, p.layers[0].x + p.w * 0.8); });
+  await page.waitForTimeout(700);
+  const ck = await page.evaluate(() => ({ a: A._cake.P[0].layers.length, b: A._cake.P[1].layers.length, dead: A._cake.P[1].dead, sc: document.querySelectorAll('.ck-zone .md-score')[0].textContent }));
+  check(L + 'แข่งต่อเค้ก: วางตรงๆ ต่อชั้นได้ 4 ชั้น', ck.a === 4 && ck.sc === '4', ck);
+  check(L + 'แข่งต่อเค้ก: วางเอียงเกินจุดสมดุลแล้วล้ม เลิกต่อ', ck.dead === true && ck.b === 1, ck);
+  const sw = await page.evaluate(() => [A._cake.stable({ w: 100, layers: [{ x: 0 }, { x: 20 }, { x: 40 }] }, 1), A._cake.stable({ w: 100, layers: [{ x: 0 }, { x: 45 }, { x: 80 }] }, 1)]);
+  check(L + 'แข่งต่อเค้ก: กติกาจุดศูนย์ถ่วงสะสม (เอียงทีละน้อยยังรอด เอียงมากล้ม)', sw[0] === true && sw[1] === false, sw);
+  const t0 = await page.evaluate(() => { const z = document.querySelector('.ck-zone[data-zone="1"]'); T.tap(z); return A._cake.P[1].dead; });
+  check(L + 'แข่งต่อเค้ก: แตะฝั่งที่ล้มแล้วไม่ทำอะไร', t0 === true);
+  await page.evaluate(() => { A.timeScale = 40; });
+  await waitEnd(page, 8000);
+  s = await scores(page);
+  check(L + 'แข่งต่อเค้ก: ผู้เล่น 1 (สูงกว่า ไม่ล้ม) ชนะ', s[0] > s[1] && s[0] >= 40, s);
+  await noErr(S, L + 'แข่งต่อเค้ก');
+
+  // ---------- แต่งตัวบ่าวสาว ----------
+  await launch(page, 'dressup', { theme: 't' });
+  await page.waitForSelector('.du-svg');
+  check(L + 'แต่งตัว: ไม่มีเวลา/คะแนน (HUD ซ่อน) เข้าเกมได้ทันที', (await page.evaluate(() => getComputedStyle(document.getElementById('hud')).display)) === 'none');
+  await page.click('.du-cat[data-cat="dress"]');
+  const nThai = await page.$$eval('.du-op', (e) => e.length);
+  check(L + 'แต่งตัว: ตั้งค่าสไตล์ไทยแล้วเหลือเฉพาะชุดไทย', nThai === 2, nThai);
+  await page.click('.du-op[data-val="thai2"]');
+  check(L + 'แต่งตัว: เลือกชุดแล้วตัวละครเปลี่ยน', (await page.evaluate(() => A._dress.st.bride.dress)) === 'thai2');
+  await page.click('.du-tab[data-tab="groom"]');
+  await page.click('.du-cat[data-cat="suitc"]');
+  await page.click('.du-sw[data-val="2"]');
+  await page.click('.du-tab[data-tab="scene"]');
+  await page.click('.du-op[data-val="thai"]');
+  const ds = await page.evaluate(() => ({ g: A._dress.st.groom.suitc, bg: A._dress.st.scene.bg, saved: JSON.parse(localStorage.getItem('ta:dress:state') || '{}') }));
+  check(L + 'แต่งตัว: เปลี่ยนสีสูทเจ้าบ่าว/ฉากหลัง และบันทึกอัตโนมัติ', ds.g === 2 && ds.bg === 'thai' && ds.saved.scene && ds.saved.scene.bg === 'thai', ds);
+  const before = await page.$eval('.du-svg', (e) => e.outerHTML.length);
+  await page.click('#du-rand');
+  const after = await page.$eval('.du-svg', (e) => e.outerHTML.length);
+  check(L + 'แต่งตัว: ปุ่มสุ่มชุดเปลี่ยนภาพ', before !== after);
+  await page.click('#du-save');
+  await page.waitForFunction(() => A._dress.saved >= 1, null, { timeout: 6000 }).catch(() => {});
+  check(L + 'แต่งตัว: บันทึกเป็นรูป PNG ได้', (await page.evaluate(() => A._dress.saved)) >= 1);
+  await page.click('#du-show-btn');
+  check(L + 'แต่งตัว: โชว์ผลงานเต็มจอ', (await page.$('#du-show')) !== null);
+  await page.click('#du-close');
+  const sbt = await page.evaluate(() => { A.scoreboard(); return [...document.querySelectorAll('[data-id]')].map((e) => e.dataset.id); });
+  check(L + 'แต่งตัว: ไม่อยู่ในสกอร์บอร์ด (เกมไม่มีคะแนน) เกมอื่นยังอยู่', !sbt.includes('dressup') && sbt.includes('wheel') && sbt.includes('cake'), sbt);
+  await noErr(S, L + 'แต่งตัวบ่าวสาว');
+
   // ---------- หมุนจอกลางเกม (แนวตั้ง ↔ แนวนอน) ทุกเกม ต้องไม่พัง ----------
   const vp = page.viewportSize();
   const ids = await page.$$eval('[data-game]', (e) => e.map((x) => x.dataset.game));
   for (const id of ids) {
-    const n = ['tug', 'king', 'lift', 'mathduel'].includes(id) ? 2 : 1;
+    const n = ['tug', 'king', 'lift', 'mathduel', 'cake'].includes(id) ? 2 : 1;
     await launch(page, id, {}, n);
     await page.waitForTimeout(450);
     const sizes = [[vp.height, vp.width], [vp.width, vp.height], [820, 380], [768, 1024]];

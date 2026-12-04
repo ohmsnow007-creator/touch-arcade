@@ -281,12 +281,12 @@
             return b;
           });
           scoreEls[i] = se; qEls[i] = qe; btnEls[i] = bs;
-          const inner = el('div', { class: 'md-in', style: { transform: 'rotate(' + r.rot + 'deg)' } },
+          const inner = el('div', { class: 'md-in', style: { transform: 'rotate(' + r.rot + 'deg)', paddingTop: (n <= 2 && W >= H ? 50 : 12) + 'px' } },
             el('div', { class: 'md-head' }, el('span', { class: 'label', style: { color: 'inherit', opacity: 0.85 } }, ctx.names[i]), se),
             qe, el('div', { class: 'md-grid' }, bs));
           z.append(inner);
         });
-        const R = Math.max(20, Math.min(W, H) * 0.075), top = n <= 2 && W >= H;
+        const top = n <= 2 && W >= H, R = top ? 19 : Math.max(20, Math.min(W, H) * 0.075);
         Object.assign(clock.style, { left: W / 2 - R + 'px', top: (top ? 6 : H / 2 - R) + 'px', width: R * 2 + 'px', height: R * 2 + 'px', fontSize: R < 30 ? '17px' : '24px' });
         showQ(false);
       };

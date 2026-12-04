@@ -248,3 +248,69 @@ table.sb td.r{text-align:right;font:800 20px var(--d)}
   .count b{font-size:110px}
   .qcard{min-height:60px}
 }
+
+/* ---------- วงล้อจับรางวัล ---------- */
+.f-wheel{background:radial-gradient(circle at 50% 38%,#3a2a4a 0,#241833 70%);border-radius:inherit}
+.wh-wrap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:6px}
+.wh-stage{position:relative;touch-action:none;filter:drop-shadow(0 10px 0 rgba(0,0,0,.4))}
+.wh-svg{width:100%;height:100%;display:block;overflow:visible}
+.wh-pin{transform-origin:0 -102px}
+.wh-bulb.b1{animation:bulb 0.9s steps(1) infinite}.wh-bulb.b2{animation:bulb 0.9s steps(1) infinite reverse}
+@keyframes bulb{50%{opacity:.35}}
+.wh-last{font:800 22px var(--d);color:var(--mustard);min-height:30px;text-align:center;text-shadow:0 2px 0 rgba(0,0,0,.4)}
+.wh-info{font:700 15px var(--d);color:var(--cream);opacity:.9;text-align:center}
+/* ---------- จิ๊กซอว์ ---------- */
+.f-jigsaw{background:repeating-linear-gradient(45deg,#1B6F60 0 14px,#1E7A6A 14px 28px);border-radius:inherit;overflow:hidden}
+.jg-board{position:absolute;border:3px solid var(--ink);border-radius:10px;background:rgba(255,243,218,.12);box-shadow:inset 0 0 0 4px rgba(255,243,218,.25),0 8px 0 rgba(0,0,0,.35)}
+.jg-piece{position:absolute;left:0;top:0;touch-action:none;filter:drop-shadow(0 4px 3px rgba(0,0,0,.45));z-index:5;cursor:grab}
+.jg-piece.lift{filter:drop-shadow(0 12px 8px rgba(0,0,0,.5));scale:1.06}
+.jg-piece.done{pointer-events:none;filter:none}
+/* ---------- แข่งต่อเค้ก ---------- */
+.ck-in{overflow:hidden}
+.ck-zone{touch-action:none}
+.ck-status{text-align:center;font:800 18px var(--d);min-height:22px;color:inherit;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.ck-cam{position:absolute;left:50%;bottom:26px;width:0;height:0;transform-origin:0 100%}
+.ck-stack{position:absolute;left:0;bottom:0;height:0;transform-origin:0 100%}
+.ck-layer,.ck-mover{position:absolute}
+.ck-mover{filter:drop-shadow(0 6px 0 rgba(0,0,0,.25))}
+.ck-plate{position:absolute;left:-90px;bottom:-16px;width:180px;height:18px}
+.ck-plate-in{width:100%;height:100%;border:3px solid var(--ink);border-radius:50% / 100%;background:linear-gradient(#FFF3DA,#E9B24B)}
+
+/* ---------- แต่งตัวบ่าวสาว ---------- */
+.f-dressup{border-radius:inherit;background:var(--paper)}
+.du{position:absolute;inset:0;display:flex;flex-direction:column;gap:6px;padding:6px}
+.du-stage{flex:1 1 52%;min-height:0;border:3px solid var(--ink);border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 5px 0 rgba(0,0,0,.35)}
+.du-svg{width:100%;height:100%;display:block}
+.du-panel{flex:0 0 auto;display:flex;flex-direction:column;gap:6px;min-height:0;max-height:48%}
+.du-tabs{display:flex;gap:6px}
+.du-tab{flex:1;padding:8px 6px;font:800 16px var(--d);color:var(--ink);background:var(--cream);border:3px solid var(--ink);border-radius:12px;box-shadow:0 3px 0 var(--ink)}
+.du-tab.on{background:var(--blush)}
+.du-cats{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none;touch-action:pan-x}
+.du-cats::-webkit-scrollbar{display:none}
+.du-cat{flex:none;padding:6px 12px;font:700 14px var(--d);color:var(--cream);background:rgba(0,0,0,.28);border:2px solid var(--ink);border-radius:999px;white-space:nowrap}
+.du-cat.on{background:var(--mustard);color:var(--ink)}
+.du-opts{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 6px;touch-action:pan-x;min-height:92px;align-items:center}
+.du-sw{flex:none;width:46px;height:46px;border-radius:50%;border:3px solid var(--ink);box-shadow:0 3px 0 rgba(0,0,0,.4)}
+.du-sw.on{outline:4px solid var(--mustard);outline-offset:2px}
+.du-op{flex:none;width:86px;display:flex;flex-direction:column;gap:3px;align-items:center;font:700 12px var(--d);color:var(--cream);background:transparent;border:none;padding:0}
+.du-th{width:80px;height:80px;border:3px solid var(--ink);border-radius:12px;overflow:hidden;background:#FFF3DA;box-shadow:0 3px 0 rgba(0,0,0,.4)}
+.du-op.on .du-th{outline:4px solid var(--mustard);outline-offset:1px}
+.du-chip{flex:none;padding:10px 16px;font:800 15px var(--d);background:var(--cream);color:var(--ink);border:3px solid var(--ink);border-radius:12px}
+.du-chip.on{background:var(--mustard)}
+.du-act{display:flex;gap:6px;flex-wrap:wrap}.du-act .btn{flex:1;min-width:70px}
+.du-note{font:700 13px var(--d);color:var(--cream);min-height:16px;text-align:center}
+.du-show{z-index:30;background:rgba(26,20,16,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:10px}
+.du-big{flex:1;min-height:0;width:min(100%,520px);border:4px solid var(--cream);border-radius:18px;overflow:hidden;background:#fff}
+.du-big svg{width:100%;height:100%}
+.du.anim .bob1{animation:bobA 2.4s ease-in-out infinite}.du.anim .bob2{animation:bobA 2.4s ease-in-out .5s infinite}
+.du.anim .fl{animation:flt 3s ease-in-out infinite}.du.anim .f1{animation-delay:.7s}.du.anim .f2{animation-delay:1.4s}
+.du.anim .tw{animation:twk 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}.du.anim .t1{animation-delay:.5s}.du.anim .t2{animation-delay:1s}
+.du.anim .eye{animation:blink 4.5s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes bobA{50%{transform:translateY(-4px)}}
+@keyframes flt{50%{transform:translateY(-8px)}}
+@keyframes twk{50%{transform:scale(.55);opacity:.6}}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+@media (orientation:landscape) and (max-height:600px){
+  .du{flex-direction:row}.du-stage{flex:1 1 50%}.du-panel{flex:1 1 50%;max-height:none;overflow:auto}
+}
+.ck-in{justify-content:flex-start}

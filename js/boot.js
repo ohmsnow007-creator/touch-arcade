@@ -1,7 +1,7 @@
 (function () {
   'use strict';
   // ลำดับหน้าแรก: จับผิดภาพมาก่อน (Wedding Edition) แล้วตามด้วยเกมอื่น
-  const ORDER = ['spotdiff', 'whack', 'reaction', 'slice', 'dots', 'simon', 'mathrush', 'memory', 'colormatch', 'match3', 'sliding', 'tug', 'mathduel', 'king', 'lift'];
+  const ORDER = ['spotdiff', 'dressup', 'wheel', 'jigsaw', 'cake', 'whack', 'reaction', 'slice', 'dots', 'simon', 'mathrush', 'memory', 'colormatch', 'match3', 'sliding', 'tug', 'mathduel', 'king', 'lift'];
   A.games.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
 
   document.addEventListener('contextmenu', (e) => e.preventDefault());

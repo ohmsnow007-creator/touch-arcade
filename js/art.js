@@ -137,6 +137,16 @@
     lift: () => g(
       '<circle cx="42" cy="52" r="26" fill="#FFF3DA" ' + st + '/><circle cx="42" cy="52" r="12" fill="#E5402A" ' + st + '/><circle cx="118" cy="52" r="26" fill="#FFF3DA" ' + st + '/><circle cx="118" cy="52" r="12" fill="#F6C44B" ' + st + '/>' +
       '<path d="M80 22v14M74 30l6 8 6-8" fill="none" stroke="#1A1410" stroke-width="3.5" stroke-linecap="round"/>'),
+    wheel: () => g(
+      '<circle cx="80" cy="52" r="40" fill="#F6C44B" ' + st + '/><path d="M80 52L80 12A40 40 0 0 1 108 24Z" fill="#E5402A"/><path d="M80 52L108 24A40 40 0 0 1 120 52Z" fill="#FFF3DA"/><path d="M80 52L120 52A40 40 0 0 1 108 80Z" fill="#3B7DD8"/><path d="M80 52L108 80A40 40 0 0 1 80 92Z" fill="#FFF3DA"/><path d="M80 52L80 92A40 40 0 0 1 52 80Z" fill="#1E8A78"/><path d="M80 52L52 80A40 40 0 0 1 40 52Z" fill="#FFF3DA"/><path d="M80 52L40 52A40 40 0 0 1 52 24Z" fill="#F5A3B5"/><path d="M80 52L52 24A40 40 0 0 1 80 12Z" fill="#FFF3DA"/>' +
+      '<circle cx="80" cy="52" r="40" fill="none" ' + st + '/><circle cx="80" cy="52" r="19" fill="#FFF3DA" ' + st + '/><circle cx="80" cy="52" r="8" fill="#E5402A" ' + st + '/><path d="M72 8h16l-8 16Z" fill="#E5402A" ' + st + '/>'),
+    jigsaw: () => g(
+      '<path d="M30 20h40v10c6-6 14 0 10 8-4 6-10 4-10 4v14H30Z" fill="#F5A3B5" ' + st + '/><path d="M80 38c4-8-4-14-10-8V20h40v22h-12c6 6 0 14-8 10-6-4-4-10-4-10Z" fill="#FFF3DA" ' + st + '/><path d="M30 56h40v22H30Z" fill="#F6C44B" ' + st + '/><path d="M70 56h14c-4-8 4-14 10-8 6 4 4 10 4 10h12v22H70Z" fill="#1E8A78" ' + st + '/>'),
+    dressup: () => g(
+      '<circle cx="52" cy="26" r="13" fill="#F5C9A8" ' + st + '/><path d="M40 22c0-14 24-14 24 0c-4-6-20-6-24 0Z" fill="#6B3A1D"/><path d="M44 42L24 86h56L60 42Z" fill="#FFF" ' + st + '/><path d="M46 52h12" stroke="#F5A3B5" stroke-width="5" stroke-linecap="round"/>' +
+      '<circle cx="110" cy="28" r="12" fill="#F5C9A8" ' + st + '/><path d="M99 24c2-12 22-12 24 0Z" fill="#1A1410"/><path d="M94 42h32l2 44H92Z" fill="#2A2833" ' + st + '/><path d="M104 42l6 14 6-14Z" fill="#fff"/><path d="M105 52l5 4 5-4v7l-5-3-5 3Z" fill="#E5402A"/>'),
+    cake: () => g(
+      '<ellipse cx="80" cy="84" rx="48" ry="7" fill="#E9B24B" ' + st + '/><rect x="40" y="62" width="80" height="20" rx="6" fill="#F9C5D1" ' + st + '/><rect x="52" y="42" width="56" height="20" rx="6" fill="#FFF0CF" ' + st + '/><rect x="64" y="22" width="32" height="20" rx="6" fill="#DCE8FA" ' + st + '/><path d="M80 18c-8-6-5-12 0-8c5-4 8 2 0 8Z" fill="#E5402A" ' + st + '/><path d="M46 70h68M58 50h44" stroke="#E58AA3" stroke-width="3"/>'),
   };
   const illus = (id) => (ILLUS[id] ? ILLUS[id]() : '');
 

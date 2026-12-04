@@ -4,40 +4,110 @@
   const { el, rand, pick } = A;
 
   const LEVEL = { easy: 1.45, normal: 1, hard: 0.7 };
-  const TINT = ['#E4472A', '#EBB02D', '#17776A', '#2F5DA8'];
-  const GLYPH = ['♥', '★', '✦'];
-
-  // ---------- ภาพตัวอย่าง (ใช้เมื่อยังไม่เลือกรูป) ----------
-  function sampleCanvas() {
+  
+  // ---------- ภาพตัวอย่าง: ฉากตัดเค้กแต่งงาน (วาดเองทั้งหมด) ----------
+  // จุดต่างของภาพตัวอย่างคือ "เปลี่ยนสี" ของของในฉาก ไม่เพิ่ม/ลบของ
+  const HOT = [
+    { key: 'tie', x: 0.557, y: 0.497, alt: '#3B7DD8' }, { key: 'vest', x: 0.568, y: 0.6, alt: '#2F8F9D' },
+    { key: 'crown', x: 0.4375, y: 0.28, alt: '#F6C44B' }, { key: 'bouquet', x: 0.344, y: 0.605, alt: '#E5402A' },
+    { key: 'band', x: 0.75, y: 0.81, alt: '#4DA895' }, { key: 'cakeFl', x: 0.823, y: 0.672, alt: '#F6C44B' },
+    { key: 'stand', x: 0.75, y: 0.88, alt: '#C3CAD2' }, { key: 'gift', x: 0.906, y: 0.8, alt: '#3B7DD8' },
+    { key: 'balloon', x: 0.896, y: 0.47, alt: '#F6C44B' }, { key: 'flag', x: 0.594, y: 0.105, alt: '#E5402A' },
+    { key: 'sun', x: 0.875, y: 0.172, alt: '#F5A3B5' }, { key: 'flower', x: 0.125, y: 0.922, alt: '#F6C44B' },
+    { key: 'bowTop', x: 0.219, y: 0.52, alt: '#3B7DD8' }, { key: 'bowMid', x: 0.1875, y: 0.62, alt: '#F6C44B' },
+  ];
+  function sampleCanvas(over) {
+    const o = over || {};
+    const K = (k, d) => o[k] || d;
     const c = document.createElement('canvas');
     c.width = 960; c.height = 640;
     const g = c.getContext('2d');
-    const sky = g.createLinearGradient(0, 0, 0, 640);
-    sky.addColorStop(0, '#F7E7D3'); sky.addColorStop(1, '#F0B8BE');
+    const ell = (x, y, rx, ry, f, rot) => { g.fillStyle = f; g.beginPath(); g.ellipse(x, y, rx, ry, rot || 0, 0, 7); g.fill(); };
+    const rr = (x, y, w, h, r, f) => { g.fillStyle = f; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); };
+    const poly = (pts, f) => { g.fillStyle = f; g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); g.closePath(); g.fill(); };
+    // ท้องฟ้า เนินเขา พื้นหญ้า
+    const sky = g.createLinearGradient(0, 0, 0, 480); sky.addColorStop(0, '#9FD3E6'); sky.addColorStop(1, '#E4F3EC');
     g.fillStyle = sky; g.fillRect(0, 0, 960, 640);
-    g.fillStyle = '#9CC5A1'; g.beginPath(); g.ellipse(250, 650, 520, 190, 0, 0, 7); g.fill();
-    g.fillStyle = '#6FAE86'; g.beginPath(); g.ellipse(760, 660, 480, 170, 0, 0, 7); g.fill();
-    g.lineWidth = 16; g.strokeStyle = '#FBF6EA';
-    g.beginPath(); g.moveTo(300, 560); g.lineTo(300, 260); g.arc(480, 260, 180, Math.PI, 0); g.lineTo(660, 560); g.stroke();
-    const cols = ['#E4472A', '#EBB02D', '#FBF6EA', '#17776A', '#2F5DA8', '#F0B8BE'];
-    for (let i = 0; i < 46; i++) {
-      const t = i / 45, ang = Math.PI + t * Math.PI;
-      const x = 480 + Math.cos(ang) * 180 + ((i * 37) % 17) - 8, y = 260 + Math.sin(ang) * 180 + ((i * 53) % 15) - 7;
-      g.fillStyle = cols[i % cols.length]; g.beginPath(); g.arc(x, y, 15 + (i % 4) * 3, 0, 7); g.fill();
+    ell(840, 112, 52, 52, K('sun', '#F8D56B')); ell(840, 112, 66, 66, 'rgba(255,255,255,.28)');
+    [[150, 96, 62, 20], [200, 84, 46, 24], [700, 74, 58, 18], [750, 64, 40, 20]].forEach(([x, y, rx, ry]) => ell(x, y, rx, ry, 'rgba(255,255,255,.9)'));
+    ell(230, 470, 400, 170, '#5FA777'); ell(770, 480, 360, 150, '#82C08F');
+    rr(150, 270, 560, 230, 120, '#3F8A5C');
+    g.fillStyle = '#CDEBD2'; g.fillRect(0, 485, 960, 160);
+    ell(480, 640, 700, 130, '#BFE4C7');
+    // ธงราว
+    g.strokeStyle = '#6B5A48'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, 30); g.quadraticCurveTo(480, 100, 960, 30); g.stroke();
+    const fl = ['#E5402A', '#F6C44B', '#FFF3DA', '#1E8A78', '#F5A3B5', '#3B7DD8'];
+    for (let i = 0; i < 16; i++) {
+      const x = 30 + i * 60, t = x / 960, y = 30 + 2 * 70 * t * (1 - t) * 1.0;
+      poly([[x - 20, y], [x + 20, y], [x, y + 44]], i === 9 ? K('flag', '#F6C44B') : fl[i % fl.length]);
     }
-    [[300, 540], [660, 540], [300, 400], [660, 400]].forEach(([x, y], i) => { g.fillStyle = cols[i]; g.beginPath(); g.arc(x, y, 26, 0, 7); g.fill(); });
-    // เจ้าสาว-เจ้าบ่าวแบบนามธรรม
-    g.fillStyle = '#FBF6EA'; g.beginPath(); g.moveTo(420, 560); g.lineTo(450, 420); g.lineTo(480, 560); g.fill();
-    g.fillStyle = '#1C1917'; g.fillRect(500, 420, 44, 140);
-    g.fillStyle = '#F2D2B6'; g.beginPath(); g.arc(450, 395, 26, 0, 7); g.fill(); g.beginPath(); g.arc(522, 392, 26, 0, 7); g.fill();
-    g.fillStyle = '#E4472A'; g.font = 'bold 54px serif'; g.fillText('♥', 458, 330);
-    g.lineWidth = 9; g.strokeStyle = '#EBB02D';
-    g.beginPath(); g.arc(150, 120, 34, 0, 7); g.stroke(); g.beginPath(); g.arc(196, 120, 34, 0, 7); g.stroke();
-    for (let i = 0; i < 18; i++) {
-      g.fillStyle = cols[i % cols.length];
-      g.beginPath(); g.moveTo(60 + i * 50, 30); g.lineTo(85 + i * 50, 30); g.lineTo(72 + i * 50, 80); g.fill();
-    }
-    for (let i = 0; i < 40; i++) { g.fillStyle = cols[(i * 7) % cols.length]; g.fillRect((i * 173) % 940, 100 + ((i * 97) % 200), 8, 8); }
+    // หอแชมเปญ
+    g.fillStyle = '#9AA0A6'; g.fillRect(203, 300, 10, 270); ell(208, 572, 46, 9, '#868C93');
+    [[345, 30], [405, 58], [465, 88], [525, 118]].forEach(([y, hw]) => rr(208 - hw, y, hw * 2, 8, 4, '#8C9399'));
+    const glass = (cx, by, bow) => {
+      rr(cx - 2, by - 22, 4, 22, 1, '#CDD3D8'); ell(cx, by, 12, 3, '#CDD3D8');
+      g.fillStyle = 'rgba(244,248,255,.92)'; g.beginPath(); g.moveTo(cx - 17, by - 66); g.lineTo(cx + 17, by - 66); g.quadraticCurveTo(cx + 15, by - 24, cx, by - 22); g.quadraticCurveTo(cx - 15, by - 24, cx - 17, by - 66); g.fill();
+      g.fillStyle = '#F2DE8A'; g.beginPath(); g.moveTo(cx - 15, by - 48); g.lineTo(cx + 15, by - 48); g.quadraticCurveTo(cx + 13, by - 25, cx, by - 23); g.quadraticCurveTo(cx - 13, by - 25, cx - 15, by - 48); g.fill();
+      g.fillStyle = 'rgba(255,255,255,.7)'; g.fillRect(cx - 11, by - 62, 3, 24);
+      if (bow) { ell(cx - 8, by - 14, 9, 6, bow, -0.5); ell(cx + 8, by - 14, 9, 6, bow, 0.5); ell(cx, by - 14, 4, 4, bow); }
+    };
+    glass(208, 340, K('bowTop', '#E58AA3'));
+    [182, 234].forEach((x) => glass(x, 398, K('bowMid', '#E58AA3')));
+    [156, 208, 260].forEach((x) => glass(x, 458, '#E58AA3'));
+    [130, 182, 234, 286].forEach((x) => glass(x, 518, '#E58AA3'));
+    // ผ้าคลุมหน้าเจ้าสาว
+    g.fillStyle = 'rgba(235,245,242,.85)'; g.beginPath(); g.moveTo(420, 190); g.quadraticCurveTo(290, 260, 300, 500); g.lineTo(540, 470); g.quadraticCurveTo(540, 260, 420, 190); g.fill();
+    // เจ้าบ่าว
+    poly([[472, 330], [596, 330], [616, 560], [462, 560]], '#2A2833');
+    poly([[502, 330], [566, 330], [534, 470]], '#FFFDF6');
+    poly([[516, 372], [552, 372], [534, 500], [520, 470]], K('vest', '#A64B63'));
+    ell(534, 322, 34, 14, '#F2E9DA');
+    ell(517, 330, 12, 8, K('tie', '#D96BA0'), -0.4); ell(551, 330, 12, 8, K('tie', '#D96BA0'), 0.4); ell(534, 331, 6, 6, K('tie', '#D96BA0'));
+    g.strokeStyle = '#2A2833'; g.lineWidth = 22; g.lineCap = 'round'; g.beginPath(); g.moveTo(590, 352); g.lineTo(648, 372); g.stroke();
+    ell(652, 374, 11, 11, '#EBB98F');
+    g.strokeStyle = '#D9DEE3'; g.lineWidth = 5; g.beginPath(); g.moveTo(658, 372); g.lineTo(700, 356); g.stroke();
+    ell(534, 258, 52, 56, '#EBB98F'); ell(487, 262, 9, 14, '#E4AE84'); ell(581, 262, 9, 14, '#E4AE84');
+    g.fillStyle = '#6B3A1D'; g.beginPath(); g.moveTo(480, 252); g.quadraticCurveTo(486, 190, 540, 196); g.quadraticCurveTo(592, 200, 588, 250); g.quadraticCurveTo(560, 222, 520, 226); g.quadraticCurveTo(494, 232, 480, 252); g.fill();
+    ell(513, 262, 8, 12, '#1A1410'); ell(554, 262, 8, 12, '#1A1410'); ell(516, 257, 3, 3, '#fff'); ell(557, 257, 3, 3, '#fff');
+    ell(500, 284, 9, 6, 'rgba(240,120,120,.55)'); ell(568, 284, 9, 6, 'rgba(240,120,120,.55)');
+    g.strokeStyle = '#8A4A2A'; g.lineWidth = 3; g.beginPath(); g.arc(534, 282, 10, 0.15, Math.PI - 0.15); g.stroke();
+    // เจ้าสาว: กระโปรง เอว แขน
+    g.fillStyle = '#FFFDF4'; g.beginPath(); g.moveTo(392, 330); g.lineTo(452, 330); g.quadraticCurveTo(470, 420, 548, 548); g.quadraticCurveTo(420, 585, 292, 548); g.quadraticCurveTo(370, 420, 392, 330); g.fill();
+    g.strokeStyle = '#EADFC8'; g.lineWidth = 3;
+    [[422, 350, 372, 540], [422, 350, 420, 560], [422, 350, 470, 545], [410, 380, 330, 530]].forEach(([a, b, x, y]) => { g.beginPath(); g.moveTo(a, b); g.quadraticCurveTo((a + x) / 2 + 6, (b + y) / 2, x, y); g.stroke(); });
+    for (let i = 0; i < 9; i++) ell(300 + i * 31, 548 + (i % 2) * 2, 18, 11, '#FFFDF4');
+    rr(392, 292, 60, 52, 14, '#FFFFFF'); g.fillStyle = '#EDE3CF'; g.fillRect(392, 330, 60, 6);
+    g.strokeStyle = '#FFFFFF'; g.lineWidth = 18; g.lineCap = 'round'; g.beginPath(); g.moveTo(446, 322); g.quadraticCurveTo(500, 352, 520, 382); g.stroke();
+    ell(522, 386, 12, 11, '#F3CDA8');
+    // เค้กสามชั้น + ฐานทอง
+    ell(720, 558, 96, 15, K('stand', '#E9B24B')); rr(703, 546, 34, 34, 4, K('stand', '#E9B24B')); ell(720, 584, 44, 9, K('stand', '#E9B24B'));
+    rr(640, 462, 160, 90, 14, '#FFF0CF'); rr(666, 396, 108, 70, 12, '#FFF0CF'); rr(692, 346, 56, 54, 10, '#FFF0CF');
+    rr(640, 520, 160, 16, 4, K('band', '#E58AA3')); rr(666, 440, 108, 14, 4, K('band', '#E58AA3')); rr(692, 380, 56, 12, 3, K('band', '#E58AA3'));
+    g.fillStyle = 'rgba(0,0,0,.06)'; g.fillRect(640, 538, 160, 14);
+    ell(706, 336, 5, 5, '#2A2833'); rr(702, 340, 8, 14, 2, '#2A2833'); ell(734, 336, 5, 5, '#F3CDA8'); poly([[730, 342], [738, 342], [742, 354], [726, 354]], '#fff');
+    [[792, 440, 15], [778, 462, 12], [800, 470, 13], [770, 420, 11], [788, 492, 11]].forEach(([x, y, r], i) => {
+      ell(x, y, r, r, K('cakeFl', '#F28FA8')); ell(x, y, r * 0.38, r * 0.38, '#FFF3DA');
+      if (i % 2 === 0) ell(x + r, y - r * 0.4, 8, 5, '#3E9B4F', 0.6);
+    });
+    // กล่องของขวัญ + ลูกโป่ง
+    rr(836, 486, 76, 76, 6, '#FFF1D6'); rr(866, 486, 16, 76, 2, K('gift', '#E5402A')); rr(836, 516, 76, 14, 2, K('gift', '#E5402A'));
+    ell(858, 478, 16, 11, K('gift', '#E5402A'), -0.4); ell(890, 478, 16, 11, K('gift', '#E5402A'), 0.4); ell(874, 482, 7, 7, K('gift', '#E5402A'));
+    g.strokeStyle = '#8B8B8B'; g.lineWidth = 2; g.beginPath(); g.moveTo(874, 480); g.quadraticCurveTo(868, 400, 860, 330); g.moveTo(874, 480); g.quadraticCurveTo(890, 380, 896, 300); g.stroke();
+    ell(860, 300, 30, 36, K('balloon', '#F5A3B5')); ell(850, 288, 6, 10, 'rgba(255,255,255,.5)', 0.4); ell(898, 264, 28, 33, '#3B7DD8'); ell(889, 253, 6, 9, 'rgba(255,255,255,.45)', 0.4);
+    // เจ้าสาว: หัว ผม มงกุฎดอกไม้ ช่อดอกไม้
+    ell(420, 240, 60, 64, '#F3CDA8'); ell(363, 248, 9, 14, '#EDC49E'); ell(477, 248, 9, 14, '#EDC49E');
+    g.fillStyle = '#8A4B2C'; g.beginPath(); g.moveTo(356, 250); g.quadraticCurveTo(352, 170, 420, 172); g.quadraticCurveTo(492, 172, 484, 250); g.quadraticCurveTo(470, 206, 420, 206); g.quadraticCurveTo(372, 206, 356, 250); g.fill();
+    ell(420, 166, 30, 26, '#8A4B2C');
+    for (let i = 0; i < 7; i++) { const a = Math.PI * (1.1 + i * 0.13), x = 420 + Math.cos(a) * 56, y = 222 + Math.sin(a) * 52; ell(x, y, 11, 11, K('crown', '#F59BB5')); ell(x, y, 4, 4, '#FFF3DA'); }
+    ell(395, 250, 11, 16, '#1A1410'); ell(445, 250, 11, 16, '#1A1410'); ell(399, 244, 4, 4, '#fff'); ell(449, 244, 4, 4, '#fff');
+    ell(380, 278, 11, 7, 'rgba(240,110,120,.55)'); ell(462, 278, 11, 7, 'rgba(240,110,120,.55)');
+    g.strokeStyle = '#B2543F'; g.lineWidth = 3; g.beginPath(); g.arc(420, 280, 11, 0.2, Math.PI - 0.2); g.stroke();
+    [[330, 382, 18], [352, 396, 15], [314, 402, 14], [338, 414, 14], [358, 376, 13]].forEach(([x, y, r]) => { ell(x, y, r, r, K('bouquet', '#F6C44B')); ell(x, y, r * 0.36, r * 0.36, '#FFF3DA'); });
+    ell(322, 428, 22, 8, '#3E9B4F', 0.5); ell(352, 430, 22, 8, '#3E9B4F', -0.5);
+    g.strokeStyle = '#FFFDF4'; g.lineWidth = 14; g.beginPath(); g.moveTo(392, 340); g.quadraticCurveTo(358, 372, 344, 398); g.stroke();
+    // หญ้า ดอกไม้ริมทาง
+    [[60, 610], [330, 612], [600, 620], [920, 612]].forEach(([x, y]) => { poly([[x, y], [x + 8, y - 22], [x + 14, y]], '#4E9B6A'); poly([[x + 8, y], [x + 22, y - 26], [x + 26, y]], '#5FAF7A'); });
+    [[112, 592], [128, 600], [120, 612]].forEach(([x, y], i) => { if (i === 0) { ell(x, y, 12, 12, K('flower', '#F5A3B5')); ell(x, y, 5, 5, '#FFF3DA'); } });
     return c;
   }
 
@@ -60,40 +130,34 @@
     return A.spotPhoto || A.store.get('spot:photo', null);
   }
 
-  // ---------- สร้างภาพที่ถูกแก้ ----------
+  // ---------- สร้างภาพที่ถูกแก้ (เปลี่ยนสีเท่านั้น ไม่เพิ่ม/ลบของ) ----------
+  function tintPatch(g, base, x, y, r, color) {
+    const s = Math.max(4, Math.round(r * 2)), t = document.createElement('canvas');
+    t.width = t.height = s;
+    const tg = t.getContext('2d');
+    tg.drawImage(base, x - r, y - r, s, s, 0, 0, s, s);
+    tg.globalCompositeOperation = 'color';
+    tg.fillStyle = color; tg.fillRect(0, 0, s, s);
+    tg.globalCompositeOperation = 'destination-in';
+    const m = tg.createRadialGradient(s / 2, s / 2, s * 0.22, s / 2, s / 2, s / 2);
+    m.addColorStop(0, 'rgba(0,0,0,1)'); m.addColorStop(1, 'rgba(0,0,0,0)');
+    tg.fillStyle = m; tg.fillRect(0, 0, s, s);
+    g.drawImage(t, x - r, y - r);
+  }
   function modify(base, diffs, r) {
+    const keyed = diffs.filter((d) => d.key);
+    if (keyed.length) { const over = {}; keyed.forEach((d) => { over[d.key] = d.alt; }); return sampleCanvas(over); }
     const c = document.createElement('canvas');
     c.width = base.width; c.height = base.height;
     const g = c.getContext('2d');
     g.drawImage(base, 0, 0);
-    diffs.forEach((d, i) => {
-      const x = d.x * c.width, y = d.y * c.height;
-      g.save();
-      if (d.kind === 'clone') {
-        g.beginPath(); g.arc(x, y, r, 0, 7); g.clip();
-        g.drawImage(base, d.sx * c.width - x, d.sy * c.height - y); // วางเนื้อภาพจากที่อื่นทับ
-        // ไม่ตีกรอบรอบแพตช์ เพื่อไม่ให้เห็นรอยต่อง่ายเกินไป
-      } else if (d.kind === 'tint') {
-        g.globalAlpha = 0.5; g.fillStyle = d.color; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
-      } else if (d.kind === 'erase') {
-        const t = document.createElement('canvas'); t.width = t.height = 1;
-        t.getContext('2d').drawImage(base, Math.max(0, x - r * 2.2), Math.max(0, y - r * 2.2), r * 4.4, r * 4.4, 0, 0, 1, 1);
-        const px = t.getContext('2d').getImageData(0, 0, 1, 1).data;
-        const grad = g.createRadialGradient(x, y, r * 0.5, x, y, r);
-        grad.addColorStop(0, 'rgba(' + px[0] + ',' + px[1] + ',' + px[2] + ',1)');
-        grad.addColorStop(1, 'rgba(' + px[0] + ',' + px[1] + ',' + px[2] + ',0.15)');
-        g.fillStyle = grad; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
-      } else {
-        g.fillStyle = d.color; g.font = 'bold ' + Math.round(r * 2) + 'px serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-        g.fillText(d.glyph, x, y);
-      }
-      g.restore();
-    });
+    diffs.forEach((d) => tintPatch(g, base, d.x * c.width, d.y * c.height, r * 1.15, d.color));
     return c;
   }
 
+  const TINTS = ['#E5402A', '#3B7DD8', '#1E8A78', '#F6C44B', '#D96BA0'];
   function decorate(d, i) {
-    return { x: d.x, y: d.y, kind: ['clone', 'tint', 'erase', 'glyph'][i % 4], sx: rand(0.12, 0.88), sy: rand(0.12, 0.88), color: i % 4 === 3 ? pick(TINT) : TINT[i % TINT.length], glyph: GLYPH[i % GLYPH.length] };
+    return { x: d.x, y: d.y, kind: 'tint', color: TINTS[i % TINTS.length] };
   }
   function genDiffs(count, asp) {
     const out = [];
@@ -105,7 +169,21 @@
     while (out.length < count) out.push({ x: rand(0.1, 0.9), y: rand(0.14, 0.86) });
     return out.map(decorate);
   }
-  A.spot = { decorate, genDiffs, modify };
+  function sceneDiffs(count) {
+    for (let t = 0; t < 400; t++) {
+      const pool = A.shuffle(HOT), out = [];
+      pool.forEach((h) => { if (out.length < count && out.every((q) => Math.hypot((q.x - h.x) * 960, (q.y - h.y) * 640) > 125)) out.push(h); });
+      if (out.length === count) return out.map((h) => ({ x: h.x, y: h.y, kind: 'scene', key: h.key, alt: h.alt, color: h.alt }));
+    }
+    return A.shuffle(HOT).slice(0, count).map((h) => ({ x: h.x, y: h.y, kind: 'scene', key: h.key, alt: h.alt, color: h.alt }));
+  }
+  A.spot = { decorate, genDiffs, modify, scene: sampleCanvas };
+  // ภาพหลักของงาน (รูปที่ผู้จัดเลือก หรือฉากตัวอย่าง) สำหรับจิ๊กซอว์
+  A.spot.base = async (maxW) => {
+    const src = getPhotoSrc();
+    if (src) { try { return toCanvas(await loadImage(src), maxW || 900); } catch (e) { /* ใช้ฉากตัวอย่าง */ } }
+    return sampleCanvas();
+  };
 
   async function prepare(session, S) {
     if (session.ready) return;
@@ -116,7 +194,7 @@
     } else base = sampleCanvas();
     const asp = base.width / base.height;
     const manual = (A.store.get('spot:diffs', []) || []).slice(0, S.count);
-    const diffs = manual.length === S.count ? manual.map(decorate) : genDiffs(S.count, asp);
+    const diffs = manual.length === S.count ? manual.map(decorate) : src ? genDiffs(S.count, asp) : sceneDiffs(S.count);
     const r = base.width * 0.045 * LEVEL[S.level];
     session.base = base; session.diffs = diffs; session.r = r; session.mod = modify(base, diffs, r);
     session.ready = true;
@@ -136,7 +214,7 @@
     desc: 'เลือกรูปคู่บ่าวสาวเอง แล้วหาจุดที่ต่างกันให้ครบก่อนหมดเวลา',
     how: 'ภาพซ้ายคือต้นฉบับ ภาพขวามีจุดที่ถูกแก้ แตะจุดที่ต่างบนภาพไหนก็ได้ แตะผิดโดนหัก 15 คะแนน ถ้าเจอครบก่อนหมดเวลาได้โบนัสเวลา',
     settings: [
-      { key: 'count', label: 'จำนวนจุดต่าง', opts: [[3, '3'], [5, '5'], [7, '7'], [10, '10']], def: 5 },
+      { key: 'count', label: 'จำนวนจุดต่าง', opts: [[5, '5'], [6, '6'], [7, '7']], def: 6 },
       { key: 'time', label: 'เวลา (วินาที)', opts: [[20, '20'], [30, '30'], [45, '45']], def: 45 },
       { key: 'level', label: 'ความยาก (ขนาดจุดต่าง)', opts: [['easy', 'ง่าย (ใหญ่)'], ['normal', 'ปกติ'], ['hard', 'ยาก (เล็ก)']], def: 'normal' },
     ],
