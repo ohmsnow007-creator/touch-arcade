@@ -1,0 +1,14 @@
+{
+  "name": "touch-arcade-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ตู้เกมสัมผัส — 11 เกมเล่นด้วยการสัมผัส ติดตั้งเป็นแอปได้ (PWA)",
+  "scripts": {
+    "start": "npx serve .",
+    "test": "node tests/e2e.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.50.0",
+    "sharp": "^0.33.0"
+  }
+}
