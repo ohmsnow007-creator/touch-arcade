@@ -57,7 +57,7 @@
       const draw = () => {
         strip.innerHTML = '';
         cfg.photos.forEach((p) => strip.append(el('img', { src: p, style: { width: '44px', height: '44px', objectFit: 'cover', borderRadius: '8px', border: '2px solid var(--ink)' } })));
-        info.textContent = (cfg.photos.length ? 'ภาพการ์ดของงาน ' + cfg.photos.length + ' รูป (ถ้าไม่ครบจะเติมภาพตัวอย่าง)' : 'ยังไม่มีภาพ ใช้ภาพตัวอย่างงานแต่ง') +
+        info.textContent = (cfg.photos.length ? 'คลังรูปการ์ด ' + cfg.photos.length + '/30 รูป · แต่ละรอบสุ่มมาเล่นตามจำนวนคู่ (ถ้าไม่พอจะเติมภาพตัวอย่าง)' : 'ยังไม่มีภาพ ใช้ภาพตัวอย่างงานแต่ง') +
           ' · หลังการ์ด: ' + (cfg.back ? 'ภาพของคุณ' : 'มาตรฐาน') + ' · โลโก้: ' + (cfg.logo ? 'ภาพของคุณ' : cfg.brand || '-');
       };
       const picker = (id, multi, fn) => {
@@ -69,7 +69,7 @@
         return f;
       };
       const fPhotos = picker('lm-photos', true, async (files) => {
-        for (const f of files) { if (cfg.photos.length >= 10) break; cfg.photos.push(squareDataUrl(await readImg(f), 300)); }
+        for (const f of files) { if (cfg.photos.length >= 30) break; cfg.photos.push(squareDataUrl(await readImg(f), 300)); }
       });
       const fBack = picker('lm-back', false, async (files) => { if (files[0]) cfg.back = squareDataUrl(await readImg(files[0]), 300); });
       const fLogo = picker('lm-logo', false, async (files) => { if (files[0]) cfg.logo = fitDataUrl(await readImg(files[0]), 240); });
@@ -79,8 +79,8 @@
         el('div', { class: 'label' }, 'ภาพการ์ด / หลังการ์ด / โลโก้ ของงาน'),
         strip, info,
         el('div', { class: 'row' },
-          el('button', { class: 'btn sm blush', type: 'button', id: 'lm-pick', onclick: () => fPhotos.click() }, 'เพิ่มภาพการ์ด'),
-          el('button', { class: 'btn sm cream', type: 'button', onclick: () => { cfg.photos = []; save(); draw(); } }, 'ล้างภาพการ์ด')),
+          el('button', { class: 'btn sm blush', type: 'button', id: 'lm-pick', onclick: () => fPhotos.click() }, 'อัปโหลดรูปการ์ด (หลายรูปได้)'),
+          el('button', { class: 'btn sm cream', type: 'button', onclick: () => { cfg.photos = []; save(); draw(); } }, 'ล้างคลังรูป')),
         el('div', { class: 'row' },
           el('button', { class: 'btn sm cream', type: 'button', id: 'lm-pick-back', onclick: () => fBack.click() }, 'ภาพหลังการ์ด'),
           el('button', { class: 'btn sm cream', type: 'button', id: 'lm-pick-logo', onclick: () => fLogo.click() }, 'โลโก้'),
@@ -95,7 +95,7 @@
       const cfg = cfgGet();
       const N = +S.cards, pairs = N / 2;
       // ภาพของงานก่อน แล้วเติมภาพตัวอย่างให้ครบ
-      const faces = cfg.photos.slice(0, pairs).map((p) => ({ img: p }));
+      const faces = A.shuffle(cfg.photos.slice()).slice(0, pairs).map((p) => ({ img: p }));
       A.shuffle([...FACES.keys()]).forEach((k) => { if (faces.length < pairs) faces.push({ svg: FACES[k]() }); });
       const deck = A.shuffle([...faces.keys(), ...faces.keys()]);
       const cards = deck.map((sym) => ({ sym, matched: false, up: false }));

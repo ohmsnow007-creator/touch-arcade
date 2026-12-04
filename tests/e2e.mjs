@@ -606,29 +606,45 @@ async function run(S) {
   check(L + 'จิ๊กซอว์: ต่อครบได้คะแนนชิ้น + โบนัสเวลา', s[0] >= 60 + 2, s);
   await noErr(S, L + 'จิ๊กซอว์');
 
-  // ---------- แข่งต่อเค้กแต่งงาน ----------
-  await launch(page, 'cake', { time: 45 }, 2);
-  await page.waitForFunction(() => window.A._cake && A._cake.P.length === 2, null, { timeout: 5000 });
-  for (let k = 0; k < 4; k++) {
-    await page.evaluate(() => { A._cake.align(0); A._cake.drop(0); });
-    await page.waitForTimeout(650);
+  // คลังรูปจิ๊กซอว์: อัปโหลด 4 รูป แล้วแต่ละรอบสุ่ม 1 รูป ไม่ซ้ำรูปเดิมติดกัน
+  if (sharp) {
+    const cols = ['#cc4433', '#33aa55', '#3355cc', '#ccaa22'];
+    const imgs = [];
+    for (const c of cols) imgs.push({ name: c + '.png', mimeType: 'image/png', buffer: await sharp({ create: { width: 600, height: 400, channels: 3, background: c } }).png().toBuffer() });
+    await page.evaluate(() => A.setup('jigsaw'));
+    await page.waitForSelector('#jg-files', { state: 'attached' });
+    await page.setInputFiles('#jg-files', imgs);
+    await page.waitForFunction(() => document.querySelectorAll('#jg-strip img').length === 4, null, { timeout: 8000 });
+    const seen = [];
+    for (let r = 0; r < 4; r++) {
+      await launch(page, 'jigsaw', { pieces: 6 });
+      await page.waitForFunction(() => window.A._jig && A._jig.base, null, { timeout: 8000 });
+      seen.push(await page.evaluate(() => A.store.get('jg:last', -1)));
+    }
+    check(L + 'จิ๊กซอว์: อัปโหลด 4 รูป สุ่มรูปแต่ละรอบไม่ซ้ำรูปเดิมติดกัน', seen.every((v, i) => v >= 0 && (i === 0 || v !== seen[i - 1])), seen);
+    await page.evaluate(() => A.store.del('jg:photos'));
   }
-  await page.evaluate(() => { A._cake.align(1); A._cake.drop(1); });
-  await page.waitForTimeout(650);
-  await page.evaluate(() => { const p = A._cake.P[1]; A._cake.drop(1, p.layers[0].x + p.w * 0.8); });
-  await page.waitForTimeout(700);
-  const ck = await page.evaluate(() => ({ a: A._cake.P[0].layers.length, b: A._cake.P[1].layers.length, dead: A._cake.P[1].dead, sc: document.querySelectorAll('.ck-zone .md-score')[0].textContent }));
-  check(L + 'แข่งต่อเค้ก: วางตรงๆ ต่อชั้นได้ 4 ชั้น', ck.a === 4 && ck.sc === '4', ck);
-  check(L + 'แข่งต่อเค้ก: วางเอียงเกินจุดสมดุลแล้วล้ม เลิกต่อ', ck.dead === true && ck.b === 1, ck);
+
+  // ---------- ต่อเค้กแต่งงาน (เล่นคนเดียว) ----------
+  await launch(page, 'cake', { time: 45 });
+  await page.waitForFunction(() => window.A._cake && A._cake.p, null, { timeout: 5000 });
+  for (let k = 0; k < 8; k++) {
+    await page.evaluate(() => { A._cake.align(); A._cake.drop(); });
+    await page.waitForTimeout(600);
+  }
+  const ck = await page.evaluate(() => {
+    const top = [...document.querySelectorAll('.ck-layer')].pop().getBoundingClientRect(), h = document.getElementById('host').getBoundingClientRect();
+    return { n: A._cake.p.layers.length, hs: +document.getElementById('hs').textContent, topVisible: top.top > h.top && top.bottom < h.bottom, mover: !!document.querySelector('.ck-mover') };
+  });
+  check(L + 'ต่อเค้ก: วางตรงๆ 8 ชั้น ได้ 8×10 + โบนัสเป๊ะ', ck.n === 8 && ck.hs === 120, ck);
+  check(L + 'ต่อเค้ก: เค้กสูงขึ้นแล้วกล้องเลื่อนตาม ยังเห็นชั้นบนสุดและชั้นที่กำลังแกว่ง', ck.topVisible && ck.mover, ck);
   const sw = await page.evaluate(() => [A._cake.stable({ w: 100, layers: [{ x: 0 }, { x: 20 }, { x: 40 }] }, 1), A._cake.stable({ w: 100, layers: [{ x: 0 }, { x: 45 }, { x: 80 }] }, 1)]);
-  check(L + 'แข่งต่อเค้ก: กติกาจุดศูนย์ถ่วงสะสม (เอียงทีละน้อยยังรอด เอียงมากล้ม)', sw[0] === true && sw[1] === false, sw);
-  const t0 = await page.evaluate(() => { const z = document.querySelector('.ck-zone[data-zone="1"]'); T.tap(z); return A._cake.P[1].dead; });
-  check(L + 'แข่งต่อเค้ก: แตะฝั่งที่ล้มแล้วไม่ทำอะไร', t0 === true);
-  await page.evaluate(() => { A.timeScale = 40; });
+  check(L + 'ต่อเค้ก: กติกาจุดศูนย์ถ่วงสะสม (เอียงทีละน้อยยังรอด เอียงมากล้ม)', sw[0] === true && sw[1] === false, sw);
+  await page.evaluate(() => { const p = A._cake.p; A._cake.drop(p.layers[p.layers.length - 1].x + p.w * 0.8); });
   await waitEnd(page, 8000);
   s = await scores(page);
-  check(L + 'แข่งต่อเค้ก: ผู้เล่น 1 (สูงกว่า ไม่ล้ม) ชนะ', s[0] > s[1] && s[0] >= 40, s);
-  await noErr(S, L + 'แข่งต่อเค้ก');
+  check(L + 'ต่อเค้ก: วางเอียงเกินแล้วเค้กล้ม จบเกม คะแนนเท่าชั้นที่ต่อได้', s[0] === 120, s);
+  await noErr(S, L + 'ต่อเค้ก');
 
   // ---------- แต่งตัวบ่าวสาว ----------
   await launch(page, 'dressup', { theme: 't' });
@@ -711,7 +727,7 @@ async function run(S) {
   const vp = page.viewportSize();
   const ids = await page.$$eval('[data-game]', (e) => e.map((x) => x.dataset.game));
   for (const id of ids) {
-    const n = ['tug', 'king', 'lift', 'mathduel', 'cake'].includes(id) ? 2 : 1;
+    const n = ['tug', 'king', 'lift', 'mathduel'].includes(id) ? 2 : 1;
     await launch(page, id, {}, n);
     await page.waitForTimeout(450);
     const sizes = [[vp.height, vp.width], [vp.width, vp.height], [820, 380], [768, 1024]];

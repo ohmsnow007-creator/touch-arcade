@@ -11,6 +11,23 @@
     return e;
   };
 
+
+  // ---------- คลังรูปของงาน (อัปโหลดทีละหลายรูป สุ่มใช้ทีละรูป) ----------
+  const libLoad = (src) => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('img')); im.src = src; });
+  const libToCanvas = (im) => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0); return c; };
+  const libRead = (file) => new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onload = () => {
+      URL.revokeObjectURL(url);
+      const k = Math.min(1, 800 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+      c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      res(c.toDataURL('image/jpeg', 0.78));
+    };
+    im.onerror = () => { URL.revokeObjectURL(url); rej(new Error('img')); };
+    im.src = url;
+  });
+
   /* ====================================================================
      1) วงล้อจับรางวัล — วงล้อสองชั้น หมุนสวนทางกัน
         ปัด/แตะเพื่อหมุน แตะอีกครั้งเพื่อเบรก คะแนน = ช่องวงนอก × ตัวคูณวงใน
@@ -198,6 +215,27 @@
       TIME(45),
       { key: 'ghost', label: 'ภาพจางบนกรอบ', opts: [[1, 'มีให้ดู'], [0, 'ไม่มี (ยาก)']], def: 1 },
     ],
+    extra(card) {
+      const lib = A.store.get('jg:photos', []) || [];
+      const save = () => A.store.set('jg:photos', lib);
+      const strip = el('div', { class: 'row', id: 'jg-strip', style: { gap: '6px' } });
+      const info = el('div', { class: 'small', id: 'jg-info' });
+      const draw = () => {
+        strip.innerHTML = '';
+        lib.forEach((p, i) => strip.append(el('img', { src: p, 'data-i': i, style: { width: '44px', height: '44px', objectFit: 'cover', borderRadius: '8px', border: '2px solid var(--ink)' } })));
+        info.textContent = lib.length ? 'คลังรูปจิ๊กซอว์ ' + lib.length + '/20 รูป · แต่ละรอบสุ่มมา 1 รูป ไม่ซ้ำรูปเดิมติดกัน' : 'ยังไม่มีรูป ใช้ภาพตัวอย่างงานแต่ง (อัปโหลดทีละ 4–5 รูปหรือมากกว่าได้)';
+      };
+      const f = el('input', { type: 'file', accept: 'image/*', multiple: true, id: 'jg-files', style: { display: 'none' } });
+      f.addEventListener('change', async () => {
+        try { for (const file of [...f.files]) { if (lib.length >= 20) break; lib.push(await libRead(file)); } save(); draw(); } catch (e) { A.errors.push('jg: ' + e); }
+        f.value = '';
+      });
+      card.append(el('div', { class: 'label' }, 'รูปสำหรับทำจิ๊กซอว์ (ระบบตัดเป็นชิ้นให้เอง)'), strip, info,
+        el('div', { class: 'row' },
+          el('button', { class: 'btn sm blush', type: 'button', id: 'jg-pick', onclick: () => f.click() }, 'อัปโหลดรูป (หลายรูปได้)'),
+          el('button', { class: 'btn sm cream', type: 'button', onclick: () => { lib.length = 0; save(); draw(); } }, 'ล้างคลังรูป')), f);
+      draw();
+    },
     create(ctx) {
       const { host, S } = ctx;
       host.classList.add('plain');
@@ -325,10 +363,19 @@
         board.animate([{ boxShadow: '0 0 0 rgba(246,196,75,0)' }, { boxShadow: '0 0 40px rgba(246,196,75,.95)' }, { boxShadow: '0 0 0 rgba(246,196,75,0)' }], { duration: 900 });
         ctx.after(1300, () => ctx.end(N * 10 + bonus));
       }
-      A._jig = { pieces, get geo() { return geo; }, get placed() { return placed; }, N, solve() { pieces.forEach((p) => { if (!p.done) lock(p); }); } };
+      A._jig = { pieces, get base() { return base; }, get geo() { return geo; }, get placed() { return placed; }, N, solve() { pieces.forEach((p) => { if (!p.done) lock(p); }); } };
       ctx.hud.set({ score: 0, extra: '0/' + N });
       let first = true;
-      A.spot.base(900).then((b) => {
+      const pickBase = async () => {
+        const lib = A.store.get('jg:photos', []) || [];
+        if (!lib.length) return A.spot.base(900);
+        let i = Math.floor(Math.random() * lib.length);
+        const last = A.store.get('jg:last', -1);
+        if (lib.length > 1 && i === last) i = (i + 1 + Math.floor(Math.random() * (lib.length - 1))) % lib.length;
+        A.store.set('jg:last', i);
+        try { return libToCanvas(await libLoad(lib[i])); } catch (e) { return A.spot.base(900); }
+      };
+      pickBase().then((b) => {
         if (!host.isConnected) return;
         base = b;
         ctx.fit((w, h) => { W = w; H = h; if (first) { first = false; build(); } else { layout(); relayout(); } });
@@ -364,188 +411,128 @@
   }
 
   A.register({
-    id: 'cake', title: 'แข่งต่อเค้กแต่งงาน', tag: 'CAKE TOWER', kind: 'versus', min: 2, max: 4, hud: false,
+    id: 'cake', title: 'ต่อเค้กแต่งงาน', tag: 'CAKE TOWER', kind: 'solo', min: 1, max: 4, hud: true,
     color: 'var(--blush)', on: 'var(--ink)',
-    desc: 'แตะเพื่อปล่อยชั้นเค้กทีละชั้น ใครต่อสูงกว่าโดยไม่ล้มชนะ',
-    how: 'ชั้นเค้กแกว่งไปมาด้านบนของฝั่งตัวเอง แตะที่ฝั่งตัวเองเพื่อปล่อย วางให้ตรงชั้นล่างที่สุด ถ้าเอียงจนจุดสมดุลตกขอบเค้กจะล้มและเลิกต่อทันที คะแนนคือจำนวนชั้นที่ต่อได้ ตรงเป๊ะได้โบนัส',
+    desc: 'แตะเพื่อปล่อยชั้นเค้กทีละชั้น ต่อให้สูงที่สุดโดยไม่ล้ม',
+    how: 'ชั้นเค้กแกว่งไปมาด้านบน แตะเพื่อปล่อย วางให้ตรงชั้นล่างที่สุด ถ้าเอียงจนจุดสมดุลตกขอบเค้กจะล้มและจบเกมทันที คะแนนคือจำนวนชั้นที่ต่อได้ ตรงเป๊ะได้โบนัส กล้องเลื่อนตามเค้กให้เห็นชั้นบนสุดเสมอ',
     settings: [
-      TIME(30),
-      { key: 'speed', label: 'ความเร็วชั้นเค้ก', opts: [[0.8, 'ช้า'], [1.1, 'กลาง'], [1.5, 'เร็ว']], def: 1.1 },
-      { key: 'tol', label: 'ความเข้มงวด', opts: [[1.15, 'ผ่อนปรน'], [1, 'ปกติ'], [0.8, 'เข้มงวด']], def: 1 },
+      TIME(45),
+      { key: 'speed', label: 'ความเร็วชั้นเค้ก', opts: [[0.8, 'ช้า'], [1.1, 'กลาง'], [1.5, 'เร็ว']], def: 0.8 },
+      { key: 'tol', label: 'ความเข้มงวด', opts: [[1.15, 'ผ่อนปรน'], [1, 'ปกติ'], [0.8, 'เข้มงวด']], def: 1.15 },
     ],
     create(ctx) {
-      const { host, S } = ctx, n = ctx.n;
+      const { host, S } = ctx;
       host.classList.add('plain');
-      let W = 360, H = 560, rects = A.zoneRects(n, W, H), over = false;
-      const t0 = performance.now();
-      const P = [];
-      const clock = el('div', { class: 'abs none center', id: 'hill', style: { borderRadius: '50%', border: '4px solid var(--ink)', background: 'var(--cream)', color: 'var(--ink)', font: '800 22px var(--d)', zIndex: 6 } });
-      for (let i = 0; i < n; i++) {
-        const Pl = A.PLAYERS[i];
-        const zone = el('div', { class: 'abs md-zone ck-zone', 'data-zone': i, style: { background: Pl.color, color: Pl.on } });
-        P.push({ i, zone, layers: [], dead: false, falling: false, mover: null, mx: 0, dir: 1, perfect: 0, perfectRun: 0, speedBase: 0 });
-      }
-      host.append(...P.map((p) => p.zone), clock);
-      const lw = () => Math.max(46, Math.min(rects[0].w * 0.34, rects[0].h * 0.3));
-      function setup(p) {
-        const r = rects[p.i];
-        p.r = r; p.w = lw(); p.h = p.w * 0.34;
-        p.zone.style.cssText = 'left:' + r.x + 'px;top:' + r.y + 'px;width:' + r.w + 'px;height:' + r.h + 'px;background:' + A.PLAYERS[p.i].color + ';color:' + A.PLAYERS[p.i].on;
-        p.zone.innerHTML = '';
-        p.sc = el('div', { class: 'md-score score' }, String(p.layers.length));
-        p.status = el('div', { class: 'ck-status' });
-        p.cam = el('div', { class: 'ck-cam' });
-        p.stack = el('div', { class: 'ck-stack' });
-        p.plate = el('div', { class: 'ck-plate' }, el('div', { class: 'ck-plate-in' }));
-        p.cam.append(p.plate, p.stack);
-        const top = (n <= 2 && W >= H) ? 46 : 12;
-        p.inner = el('div', { class: 'md-in ck-in', style: { transform: 'rotate(' + r.rot + 'deg)', paddingTop: top + 'px' } },
-          el('div', { class: 'md-head' }, el('span', { class: 'label', style: { color: 'inherit', opacity: 0.85 } }, ctx.names[p.i]), p.sc), p.status, p.cam);
-        p.zone.append(p.inner);
-        p.stack.style.width = p.w + 'px';
-        p.layers.forEach((L) => { L.node = mkLayer(p, L); p.stack.append(L.node); });
-        camera(p);
-        newMover(p);
-      }
-      function mkLayer(p, L) {
-        const d = el('div', { class: 'ck-layer', html: cakeSvg(p.w, p.h, L.k, L.top) });
-        d.style.left = (L.x - p.w / 2) + 'px'; d.style.bottom = (L.idx * p.h * 0.88) + 'px';
+      let W = 360, H = 560, over = false;
+      const p = { layers: [], falling: false, mover: null, mx: 0, t: 0, perfect: 0, perfectRun: 0, speedBase: 0, shift: 0 };
+      const zone = el('div', { class: 'abs ck-zone', style: { inset: 0 } });
+      p.status = el('div', { class: 'ck-status' });
+      p.cam = el('div', { class: 'ck-cam' });
+      p.stack = el('div', { class: 'ck-stack' });
+      p.plate = el('div', { class: 'ck-plate' }, el('div', { class: 'ck-plate-in' }));
+      p.cam.append(p.plate, p.stack);
+      zone.append(p.status, p.cam);
+      host.append(zone);
+      const dims = () => { p.w = Math.max(64, Math.min(W * 0.4, H * 0.28)); p.h = p.w * 0.34; p.step = p.h * 0.88; };
+      const topY = () => p.layers.length * p.step;
+      // กล้องเลื่อนลง (ไม่ซูมออก) ให้ชั้นบนสุดอยู่ที่ระดับเดิมเสมอ
+      const camera = () => {
+        const want = Math.max(0, topY() - H * 0.28);
+        p.shift = want;
+        p.cam.style.transform = 'translateY(' + want + 'px)';
+      };
+      const mkLayer = (L) => {
+        const d = el('div', { class: 'ck-layer', html: cakeSvg(p.w, p.h, L.k, false) });
+        d.style.left = (L.x - p.w / 2) + 'px'; d.style.bottom = (L.idx * p.step) + 'px';
         return d;
-      }
-      function area(p) { return { w: p.r.w, h: p.r.h }; }
-      function newMover(p) {
+      };
+      const gap = () => Math.max(p.h * 2.6, H * 0.34);
+      const moverPos = () => { if (p.mover) { p.mover.style.left = (p.mx - p.w / 2) + 'px'; p.mover.style.bottom = (topY() + gap()) + 'px'; } };
+      const newMover = () => {
         if (p.mover) p.mover.remove();
-        if (p.dead || over) { p.mover = null; return; }
-        const k = p.layers.length;
-        p.mover = el('div', { class: 'ck-mover', html: cakeSvg(p.w, p.h, k, false) });
+        if (over) { p.mover = null; return; }
+        p.mover = el('div', { class: 'ck-mover', html: cakeSvg(p.w, p.h, p.layers.length, false) });
         p.cam.append(p.mover);
-        p.mx = 0; p.dir = Math.random() < 0.5 ? 1 : -1; p.t = Math.random() * 6;
-        p.mover.style.bottom = 'auto';
-        moverPos(p);
-      }
-      // กล้องเลื่อนตามความสูงของเค้ก ให้ชั้นบนสุดอยู่ในกรอบ
-      function topY(p) { return p.layers.length * p.h * 0.88; }
-      function camera(p) {
-        const a = area(p), free = Math.max(120, a.h - 130);
-        p.gap = Math.max(p.h * 2.4, free * 0.36);
-        const need = topY(p) + p.gap + p.h * 1.5;
-        const sc = Math.min(1, Math.max(0.3, free / need));
-        p.sc2 = sc;
-        p.cam.style.transform = 'scale(' + sc + ')';
-      }
-      function moverPos(p) {
-        if (!p.mover) return;
-        const y = topY(p) + (p.gap || p.h * 2.4);
-        p.mover.style.left = (p.mx - p.w / 2) + 'px';
-        p.mover.style.bottom = y + 'px';
-      }
-      function swingRange(p) { return Math.min(p.r.w * 0.42, p.w * 3.0) / Math.max(p.sc2 || 1, 0.6); }
-      // ตรวจสมดุล: จุดศูนย์ถ่วงของชั้นบนทั้งหมด ต้องอยู่ในช่วงของชั้นล่างทุกระดับ
-      function stable(p, tol) {
-        const L = p.layers;
+        p.mx = 0; p.t = Math.random() * 6;
+        moverPos();
+      };
+      const build = () => {
+        dims();
+        p.stack.innerHTML = '';
+        p.layers.forEach((L) => { L.node = mkLayer(L); p.stack.append(L.node); });
+        camera(); newMover();
+      };
+      function stable(pp, tol) {
+        const L = pp.layers;
         for (let k = 0; k < L.length - 1; k++) {
           let sum = 0;
           for (let j = k + 1; j < L.length; j++) sum += L[j].x;
-          const com = sum / (L.length - 1 - k);
-          if (Math.abs(com - L[k].x) > (p.w / 2) * tol) return false;
+          if (Math.abs(sum / (L.length - 1 - k) - L[k].x) > (pp.w / 2) * tol) return false;
         }
         return true;
       }
-      function drop(i, forcedX) {
-        const p = P[i];
-        if (over || p.dead || p.falling || !p.mover) return null;
+      const score = () => p.layers.length * 10 + p.perfect * 5;
+      function drop(forcedX) {
+        if (over || p.falling || !p.mover) return null;
         p.falling = true;
-        const x = forcedX == null ? p.mx : forcedX;
-        const idx = p.layers.length;
-        const L = { x, idx, k: idx, top: false };
-        const prevX = idx ? p.layers[idx - 1].x : 0;
-        const off = Math.abs(x - prevX);
-        const tol = +S.tol;
-        const isFirst = idx === 0;
+        const x = forcedX == null ? p.mx : forcedX, idx = p.layers.length;
+        const L = { x, idx, k: idx };
+        const off = Math.abs(x - (idx ? p.layers[idx - 1].x : 0)), tol = +S.tol;
         p.layers.push(L);
-        const ok = stable(p, tol) && (isFirst ? Math.abs(x) < p.w * 0.6 : off < p.w * 0.92);
+        const ok = stable(p, tol) && (idx === 0 ? Math.abs(x) < p.w * 0.6 : off < p.w * 0.92);
         const mv = p.mover; p.mover = null;
-        const targetBottom = idx * p.h * 0.88;
-        const startBottom = parseFloat(mv.style.bottom);
-        const dist = startBottom - targetBottom;
-        mv.animate([{ bottom: startBottom + 'px' }, { bottom: targetBottom + 'px' }], { duration: Math.max(140, dist * 1.1), easing: 'cubic-bezier(.5,0,1,.6)', fill: 'forwards' });
-        setTimeout(() => {
-          if (!host.isConnected) return;
+        const target = idx * p.step, start = parseFloat(mv.style.bottom), dist = start - target, dur = Math.max(140, dist * 0.9);
+        mv.animate([{ bottom: start + 'px' }, { bottom: target + 'px' }], { duration: dur, easing: 'cubic-bezier(.5,0,1,.6)', fill: 'forwards' });
+        ctx.after(dur, () => {
           mv.remove();
-          L.node = mkLayer(p, L);
-          p.stack.append(L.node);
+          L.node = mkLayer(L); p.stack.append(L.node);
           p.falling = false;
-          const pc = (() => { const b = L.node.getBoundingClientRect(), h = host.getBoundingClientRect(); return { x: b.left - h.left + b.width / 2, y: b.top - h.top + b.height / 2 }; })();
-          if (!ok) return collapse(p, L, pc);
+          const b = L.node.getBoundingClientRect(), hb = host.getBoundingClientRect(), pc = { x: b.left - hb.left + b.width / 2, y: b.top - hb.top + b.height / 2 };
+          if (!ok) return collapse(L, pc);
           const perfect = off < p.w * 0.07 * tol;
-          p.sc.textContent = idx + 1;
-          A.fx.bump(p.sc);
-          A.sfx(perfect ? 'win' : 'good');
           if (perfect) {
             p.perfect++; p.perfectRun++;
             A.fx.pop(host, pc.x, pc.y, 'เป๊ะ!', '#F6C44B');
             L.node.animate([{ filter: 'brightness(1.7)' }, { filter: 'none' }], { duration: 400 });
             p.status.textContent = p.perfectRun > 1 ? 'เป๊ะติดกัน ×' + p.perfectRun : 'เป๊ะ!';
+            A.sfx('win');
           } else {
-            p.perfectRun = 0;
-            A.fx.burst(host, pc.x, pc.y, { n: 8, spread: 48, size: 8 });
+            p.perfectRun = 0; A.sfx('good');
+            A.fx.pop(host, pc.x, pc.y, '+10', '#FFF3DA');
             p.status.textContent = off < p.w * 0.35 ? '' : 'เอียงแล้วนะ';
           }
-          // โยกตามความเอียง
+          ctx.hud.set({ score: score(), extra: p.layers.length + ' ชั้น' });
           const wob = clamp(off / p.w, 0, 1) * 4 + 0.6;
           p.stack.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(' + wob + 'deg)' }, { transform: 'rotate(' + -wob * 0.7 + 'deg)' }, { transform: 'rotate(0)' }], { duration: 520, easing: 'ease-out' });
-          p.speedBase = Math.min(0.9, p.layers.length * 0.04);
-          if (idx + 1 === p.layers.length) { const top = p.layers[p.layers.length - 1]; top.top = true; }
-          camera(p);
-          newMover(p);
-        }, Math.max(140, dist * 1.1));
+          p.speedBase = Math.min(0.8, p.layers.length * 0.035);
+          camera(); newMover();
+        });
         return { ok, off };
       }
-      function collapse(p, L, pc) {
-        p.dead = true;
-        p.layers.pop(); // ชั้นที่ทำให้ล้มไม่นับ
-        p.sc.textContent = p.layers.length;
-        A.sfx('bad');
-        A.fx.shake(p.zone, 10); A.fx.flash(p.zone, '#E5402A');
-        A.fx.burst(host, pc.x, pc.y, { n: 18, spread: 110, size: 11, colors: ['#FFF0CF', '#F5A3B5', '#E5402A', '#F6C44B'] });
-        p.status.textContent = 'ล้ม! หมดสิทธิ์ต่อ';
-        const nodes = Array.from(p.stack.children);
-        nodes.forEach((nd, k) => {
-          const hi = k + 1;
-          nd.animate([{ transform: 'none', opacity: 1 }, { transform: 'translate(' + (rand(-1, 1) * 70 * (hi / 3 + 1)) + 'px,' + 40 + 'px) rotate(' + rand(-80, 80) + 'deg)', opacity: 0.0 }], { duration: 700 + k * 40, easing: 'ease-in', fill: 'forwards', delay: (nodes.length - k) * 30 });
-        });
-        p.stack.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(' + (L.x >= 0 ? 7 : -7) + 'deg)' }], { duration: 400, fill: 'forwards' });
-        p.mover = null;
-        if (P.every((q) => q.dead)) endAll(700);
-      }
-      function endAll(delay) {
-        if (over) return;
+      function collapse(L, pc) {
         over = true;
-        ctx.after(delay || 400, () => ctx.end({ scores: P.map((p) => p.layers.length * 10 + p.perfect * 5) }));
+        p.layers.pop();
+        A.sfx('bad');
+        A.fx.shake(host, 10); A.fx.flash(host, '#E5402A');
+        A.fx.burst(host, pc.x, pc.y, { n: 20, spread: 120, size: 11, colors: ['#FFF0CF', '#F5A3B5', '#E5402A', '#F6C44B'] });
+        p.status.textContent = 'เค้กล้ม!';
+        const nodes = Array.from(p.stack.children);
+        nodes.forEach((nd, k) => nd.animate([{ transform: 'none', opacity: 1 }, { transform: 'translate(' + rand(-1, 1) * 90 + 'px,60px) rotate(' + rand(-90, 90) + 'deg)', opacity: 0 }], { duration: 800 + k * 40, easing: 'ease-in', fill: 'forwards', delay: (nodes.length - k) * 30 }));
+        p.stack.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(' + (L.x >= 0 ? 8 : -8) + 'deg)' }], { duration: 400, fill: 'forwards' });
+        ctx.hud.set({ score: score(), extra: p.layers.length + ' ชั้น' });
+        ctx.after(1400, () => ctx.end(score()));
       }
-      P.forEach((p) => ctx.tap(p.zone, () => drop(p.i)));
-      function buildAll() {
-        rects = A.zoneRects(n, W, H);
-        P.forEach(setup);
-        const top = n <= 2 && W >= H, R = top ? 19 : Math.max(20, Math.min(W, H) * 0.075);
-        Object.assign(clock.style, { left: W / 2 - R + 'px', top: (top ? 6 : H / 2 - R) + 'px', width: R * 2 + 'px', height: R * 2 + 'px', fontSize: R < 30 ? '17px' : '22px' });
-      }
-      ctx.fit((w, h) => { W = w; H = h; buildAll(); });
-      A._cake = { P, drop, get over() { return over; }, stable, align(i) { const p = P[i]; if (p.mover) { const prev = p.layers.length ? p.layers[p.layers.length - 1].x : 0; p.mx = prev; moverPos(p); } return p.mx; } };
+      ctx.tap(zone, () => drop());
+      ctx.fit((w, h) => { W = w; H = h; build(); });
+      ctx.hud.set({ score: 0, extra: '0 ชั้น' });
+      A._cake = { p, drop, get over() { return over; }, stable, align() { const prev = p.layers.length ? p.layers[p.layers.length - 1].x : 0; p.mx = prev; moverPos(); return p.mx; } };
       ctx.loop((dt) => {
-        if (over) return;
-        dt *= A.timeScale;
-        P.forEach((p) => {
-          if (!p.mover || p.falling) return;
-          p.t += dt * (+S.speed + p.speedBase) * 2.4;
-          const R = swingRange(p);
-          p.mx = Math.sin(p.t) * R;
-          moverPos(p);
-        });
-        const left = Math.max(0, S.time - ((performance.now() - t0) * A.timeScale) / 1000);
-        clock.textContent = Math.ceil(left);
-        if (left <= 0) endAll(250);
+        if (over || p.falling || !p.mover) return;
+        p.t += dt * A.timeScale * (+S.speed + p.speedBase) * 2.4;
+        p.mx = Math.sin(p.t) * Math.min(W / 2 - p.w / 2 - 6, p.w * 1.9);
+        moverPos();
       });
+      ctx.timer(S.time, () => { if (!over) { over = true; ctx.end(score()); } });
     },
   });
 })();
