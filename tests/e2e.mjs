@@ -54,7 +54,7 @@ async function openApp(browser, viewport, label) {
   await page.addInitScript(INIT);
   await page.goto(URL);
   await page.waitForSelector('[data-game]');
-  await page.evaluate(() => { A.countMs = 40; });
+  await page.evaluate(() => { A.countMs = 40; A.revealMs = 400; });
   return { page, errs, ctx, label };
 }
 

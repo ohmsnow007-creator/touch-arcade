@@ -9,12 +9,11 @@
   // จุดต่างของภาพตัวอย่างคือ "เปลี่ยนสี" ของของในฉาก ไม่เพิ่ม/ลบของ
   const HOT = [
     { key: 'tie', x: 0.557, y: 0.497, alt: '#3B7DD8' }, { key: 'vest', x: 0.568, y: 0.6, alt: '#2F8F9D' },
-    { key: 'crown', x: 0.4375, y: 0.28, alt: '#F6C44B' }, { key: 'bouquet', x: 0.344, y: 0.605, alt: '#E5402A' },
-    { key: 'band', x: 0.75, y: 0.81, alt: '#4DA895' }, { key: 'cakeFl', x: 0.823, y: 0.672, alt: '#F6C44B' },
-    { key: 'stand', x: 0.75, y: 0.88, alt: '#C3CAD2' }, { key: 'gift', x: 0.906, y: 0.8, alt: '#3B7DD8' },
-    { key: 'balloon', x: 0.896, y: 0.47, alt: '#F6C44B' }, { key: 'flag', x: 0.594, y: 0.105, alt: '#E5402A' },
-    { key: 'sun', x: 0.875, y: 0.172, alt: '#F5A3B5' }, { key: 'flower', x: 0.125, y: 0.922, alt: '#F6C44B' },
-    { key: 'bowTop', x: 0.219, y: 0.52, alt: '#3B7DD8' }, { key: 'bowMid', x: 0.1875, y: 0.62, alt: '#F6C44B' },
+    { key: 'crown', x: 0.4375, y: 0.28, alt: '#2563EB' }, { key: 'bouquet', x: 0.344, y: 0.605, alt: '#2563EB' },
+    { key: 'band', x: 0.75, y: 0.81, alt: '#2563EB' }, { key: 'cakeFl', x: 0.823, y: 0.672, alt: '#1F7A4D' },
+    { key: 'stand', x: 0.75, y: 0.88, alt: '#2563EB' }, { key: 'gift', x: 0.906, y: 0.8, alt: '#3B7DD8' },
+    { key: 'balloon', x: 0.896, y: 0.47, alt: '#1E8A78' }, { key: 'flag', x: 0.594, y: 0.105, alt: '#6D28D9' },
+    { key: 'sun', x: 0.875, y: 0.172, alt: '#6D4AFF' },
   ];
   function sampleCanvas(over) {
     const o = over || {};
@@ -131,18 +130,49 @@
   }
 
   // ---------- สร้างภาพที่ถูกแก้ (เปลี่ยนสีเท่านั้น ไม่เพิ่ม/ลบของ) ----------
-  function tintPatch(g, base, x, y, r, color) {
+  // สร้างแผ่นสีเปลี่ยน: strong = ทาสีทับครึ่งหนึ่ง ใช้กับบริเวณขาว/ดำ/เทาที่การเปลี่ยนแค่โทนสีมองไม่เห็น
+  function tintTile(base, x, y, r, color, strong) {
     const s = Math.max(4, Math.round(r * 2)), t = document.createElement('canvas');
     t.width = t.height = s;
     const tg = t.getContext('2d');
     tg.drawImage(base, x - r, y - r, s, s, 0, 0, s, s);
     tg.globalCompositeOperation = 'color';
     tg.fillStyle = color; tg.fillRect(0, 0, s, s);
+    if (strong) { tg.globalCompositeOperation = 'source-over'; tg.globalAlpha = 0.72; tg.fillRect(0, 0, s, s); tg.globalAlpha = 1; }
     tg.globalCompositeOperation = 'destination-in';
     const m = tg.createRadialGradient(s / 2, s / 2, s * 0.22, s / 2, s / 2, s / 2);
     m.addColorStop(0, 'rgba(0,0,0,1)'); m.addColorStop(1, 'rgba(0,0,0,0)');
     tg.fillStyle = m; tg.fillRect(0, 0, s, s);
-    g.drawImage(t, x - r, y - r);
+    return t;
+  }
+  // ความต่างเฉลี่ย (0–765) ตรงกลางแผ่น เทียบกับภาพต้นฉบับ
+  function tileDelta(base, t, x, y, r) {
+    const s = t.width, k = Math.max(2, Math.round(s * 0.3)), o = Math.round(s / 2 - k / 2);
+    const c = document.createElement('canvas'); c.width = c.height = k;
+    const cg = c.getContext('2d');
+    cg.drawImage(base, x - r + o, y - r + o, k, k, 0, 0, k, k);
+    const a = cg.getImageData(0, 0, k, k).data;
+    cg.clearRect(0, 0, k, k); cg.drawImage(base, x - r + o, y - r + o, k, k, 0, 0, k, k); cg.drawImage(t, o, o, k, k, 0, 0, k, k);
+    const b = cg.getImageData(0, 0, k, k).data;
+    let sum = 0;
+    for (let i = 0; i < a.length; i += 4) sum += Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]);
+    return sum / (a.length / 4);
+  }
+  const MIN_DELTA = 210; // ต้องต่างชัดจนเห็นได้ (เดิม 120 บางจุดสีใกล้ต้นฉบับเกินไป)
+  // ลองทุกสี เลือกสีที่ต่างจากของเดิมมากที่สุด ถ้ายังต่างน้อยใช้แบบทาทับ
+  function tintPatch(g, base, x, y, r, color, d) {
+    const order = [color].concat(TINTS.filter((c) => c !== color));
+    let best = null;
+    for (const strong of [false, true]) {
+      for (const c of order) {
+        const t = tintTile(base, x, y, r, c, strong), v = tileDelta(base, t, x, y, r);
+        if (!best || v > best.v) best = { t, v, c };
+        if (v >= MIN_DELTA) break;
+      }
+      if (best.v >= MIN_DELTA) break;
+    }
+    if (d) { d.color = best.c; d.delta = Math.round(best.v); }
+    g.drawImage(best.t, x - r, y - r);
   }
   function modify(base, diffs, r) {
     const keyed = diffs.filter((d) => d.key);
@@ -151,11 +181,11 @@
     c.width = base.width; c.height = base.height;
     const g = c.getContext('2d');
     g.drawImage(base, 0, 0);
-    diffs.forEach((d) => tintPatch(g, base, d.x * c.width, d.y * c.height, r * 1.15, d.color));
+    diffs.forEach((d) => tintPatch(g, base, d.x * c.width, d.y * c.height, r * 1.15, d.color, d));
     return c;
   }
 
-  const TINTS = ['#E5402A', '#3B7DD8', '#1E8A78', '#F6C44B', '#D96BA0'];
+  const TINTS = ['#E5402A', '#2563EB', '#1E8A78', '#F6C44B', '#7C3AED', '#111827'];
   function decorate(d, i) {
     return { x: d.x, y: d.y, kind: 'tint', color: TINTS[i % TINTS.length] };
   }
@@ -354,8 +384,28 @@
         const finish = (all) => {
           if (done) return;
           done = true;
-          ctx.end(score() + (all ? Math.ceil(ctx.left) * 3 : 0));
+          const final = score() + (all ? Math.ceil(ctx.left) * 3 : 0);
+          const missed = diffs.map((d, i) => i).filter((i) => !found.has(i));
+          if (!missed.length) { ctx.end(final); return; }
+          reveal(missed, final);
         };
+        // เฉลย: วงกลมกะพริบตรงจุดที่ยังหาไม่เจอ แล้วกดดูคะแนน (หรือไปเองหลัง 20 วินาที)
+        function reveal(missed, final) {
+          host.getAnimations().forEach((a) => a.cancel());
+          const rr = (hitR / cw) * 100;
+          missed.forEach((i, k) => {
+            const d = diffs[i];
+            rings.forEach((layer) => layer.append(el('div', { class: 'sd-miss', style: { left: d.x * 100 + '%', top: d.y * 100 + '%', width: rr * 2 + '%', animationDelay: k * 0.12 + 's' } }, el('b', null, String(k + 1)))));
+          });
+          let gone = false;
+          const go = () => { if (gone) return; gone = true; clearTimeout(t); ctx.end(final); };
+          const bar = el('div', { class: 'sd-reveal', id: 'spot-reveal' },
+            el('div', null, el('b', null, 'เฉลย'), el('span', null, 'ยังหาไม่เจอ ' + missed.length + ' จุด · ดูวงกลมสีแดง')),
+            el('button', { class: 'btn sm', type: 'button', id: 'spot-next', onclick: go }, 'ดูคะแนน'));
+          host.append(bar);
+          A.sfx('bad');
+          const t = setTimeout(go, A.revealMs != null ? A.revealMs : 20000);
+        }
         const hitR = Math.max(ss.r * 1.7, cw * 0.035);
         const onTap = (wrap) => (e) => {
           if (done) return;
