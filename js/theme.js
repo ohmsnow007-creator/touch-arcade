@@ -6,8 +6,8 @@
 
   // ===== ตั้งค่าธีมที่นี่ =====
   const THEMES = {
-    signature: { name: '33PHOTO Signature', note: 'ดำ-ขาว นีออนแดง', sw: ['#08090D', '#FF1744', '#FFFFFF'],
-      v: { bg: '#08090D', bg2: '#141720', acc: '#FF1744', acc2: '#00D9FF', acc3: '#FF2680', gold: '#D4AF37', l1: '#FF1744', l2: '#00D9FF', on: '#FFFFFF', on2: '#021419', p: ['#FFFFFF', '#FF1744', '#00D9FF'] } },
+    signature: { name: '33PHOTO Signature', note: 'แดง-ดำ-ขาว ตามโลโก้', sw: ['#0D0606', '#F60D1B', '#FFFFFF'],
+      v: { bg: '#0B0707', bg2: '#1A0D0E', acc: '#F60D1B', acc2: '#FFFFFF', acc3: '#FF4B55', gold: '#D4AF37', l1: '#F60D1B', l2: '#8E0711', on: '#FFFFFF', on2: '#120809', p: ['#FFFFFF', '#F60D1B', '#FF6B73'] } },
     cyber: { name: 'Cyber Neon', note: 'ฟ้า-ชมพู ล้ำสมัย', sw: ['#06080F', '#00D9FF', '#FF2680'],
       v: { bg: '#06080F', bg2: '#111627', acc: '#00D9FF', acc2: '#FF2680', acc3: '#7C5CFF', gold: '#D4AF37', l1: '#00D9FF', l2: '#FF2680', on: '#021419', on2: '#FFFFFF', p: ['#00D9FF', '#FF2680', '#FFFFFF'] } },
     wedding: { name: 'Wedding Luxury', note: 'ถ่านเข้ม ทองแชมเปญ', sw: ['#100F0D', '#D4AF37', '#F3E3B3'],

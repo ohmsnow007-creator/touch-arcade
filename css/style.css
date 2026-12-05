@@ -485,7 +485,7 @@ table.sb th{color:var(--sub)}
    linear-gradient(var(--acc2),var(--acc2)) 0 100%/22px 2px no-repeat,linear-gradient(var(--acc2),var(--acc2)) 0 100%/2px 22px no-repeat,
    linear-gradient(var(--acc2),var(--acc2)) 100% 100%/22px 2px no-repeat,linear-gradient(var(--acc2),var(--acc2)) 100% 100%/2px 22px no-repeat}
 .sign::after{background:linear-gradient(100deg,transparent,rgba(255,255,255,.1),transparent)}
-.sign .logo{display:block;margin:0 auto 4px;height:clamp(84px,17vh,160px);width:auto;mix-blend-mode:screen;animation:logob 5s ease-in-out infinite alternate}
+.sign .logo{display:block;margin:0 auto 4px;height:clamp(84px,17vh,160px);width:auto;animation:logob 5s ease-in-out infinite alternate}
 @keyframes logob{from{transform:scale(.98)}to{transform:scale(1.03)}}
 .sign .display{font-size:26px;margin:2px 0 4px;color:#fff;text-shadow:none;animation:none;font-family:var(--b);letter-spacing:.5px}
 .sign .small{opacity:1}
@@ -527,7 +527,7 @@ body.lite .sign .logo{animation:none}
 #splash{position:fixed;inset:0;z-index:200;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,3vmin,28px);transition:opacity .55s ease,visibility .55s;overflow:hidden}
 #splash::before{content:"";position:absolute;left:50%;top:44%;width:130vmax;height:130vmax;margin:-65vmax 0 0 -65vmax;background:radial-gradient(circle,rgba(255,23,68,.16) 0,transparent 38%),radial-gradient(circle at 70% 60%,rgba(0,217,255,.12) 0,transparent 34%);pointer-events:none}
 #splash.hide{opacity:0;visibility:hidden;pointer-events:none}
-.sp-logo{position:relative;width:min(56vmin,400px);height:auto;mix-blend-mode:screen;animation:logob 2.4s ease-in-out infinite alternate}
+.sp-logo{position:relative;width:min(56vmin,400px);height:auto;animation:logob 2.4s ease-in-out infinite alternate}
 .spin{position:relative;width:clamp(54px,9vmin,76px);height:clamp(54px,9vmin,76px)}
 .spin i{position:absolute;inset:0;border-radius:50%;border:3px solid rgba(255,255,255,.09);border-top-color:var(--acc);border-right-color:var(--acc);animation:spin .95s linear infinite}
 .spin i:nth-child(2){inset:10px;border-top-color:var(--acc2);border-right-color:transparent;animation-duration:1.5s;animation-direction:reverse}
@@ -547,7 +547,7 @@ body.lite .sp-logo{animation:none}
 .at-s{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;will-change:transform,opacity}
 .at-s.contain{object-fit:contain}
 .at-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.45),transparent 22%,transparent 70%,rgba(0,0,0,.6))}
-.at-mini{position:absolute;left:max(2.5vmin,env(safe-area-inset-left));top:max(2.5vmin,env(safe-area-inset-top));width:clamp(64px,13vmin,150px);mix-blend-mode:screen;pointer-events:none}
+.at-mini{position:absolute;left:max(2.5vmin,env(safe-area-inset-left));top:max(2.5vmin,env(safe-area-inset-top));width:clamp(64px,13vmin,150px);pointer-events:none}
 .at-event{position:absolute;right:max(2.5vmin,env(safe-area-inset-right));top:max(3vmin,env(safe-area-inset-top));font:800 clamp(16px,3vmin,30px) var(--b);color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.8);pointer-events:none}
 .at-tap{position:absolute;left:50%;bottom:max(6vh,env(safe-area-inset-bottom));transform:translateX(-50%);padding:clamp(12px,2vmin,20px) clamp(24px,4vmin,44px);border-radius:999px;
   background:rgba(8,9,13,.72);border:1px solid rgba(255,255,255,.35);font:800 clamp(18px,3.2vmin,32px) var(--b);color:#fff;white-space:nowrap;pointer-events:none;animation:tapp 2.2s ease-in-out infinite}
@@ -556,7 +556,7 @@ body.lite .sp-logo{animation:none}
 .at-page .amb.a1{opacity:.4}.at-page .amb.a2{opacity:.34}
 .at-ring{position:absolute;width:min(88vmin,780px);aspect-ratio:1;border-radius:50%;background:conic-gradient(from 0deg,transparent,var(--acc),transparent 30%,var(--acc2) 55%,transparent 80%);
   -webkit-mask:radial-gradient(circle,transparent 65.5%,#000 66%,#000 67.5%,transparent 68%);mask:radial-gradient(circle,transparent 65.5%,#000 66%,#000 67.5%,transparent 68%);animation:spin 16s linear infinite;opacity:.8}
-.at-logo{position:relative;width:min(66vmin,600px);height:auto;mix-blend-mode:screen;animation:logob 4s ease-in-out infinite alternate}
+.at-logo{position:relative;width:min(66vmin,600px);height:auto;animation:logob 4s ease-in-out infinite alternate}
 body.lite .at-ring,body.lite .at-logo,body.lite .at-tap{animation:none}
 
 /* ----- PIN / กล่องข้อความ ----- */
@@ -583,7 +583,7 @@ body.lite .at-ring,body.lite .at-logo,body.lite .at-tap{animation:none}
 .th{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.18);background:#000}
 .th img{width:100%;height:100%;object-fit:cover;display:block}
 .th button{position:absolute;top:4px;right:4px;width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,.75);color:#fff;border:1px solid rgba(255,255,255,.4);font:700 16px var(--b);padding:0;cursor:pointer}
-.sign .logo,.sp-logo,.at-logo,.at-mini{-webkit-mask-image:radial-gradient(closest-side,#000 86%,transparent 100%);mask-image:radial-gradient(closest-side,#000 86%,transparent 100%)}
+.sign .logo,.sp-logo,.at-logo,.at-mini{filter:drop-shadow(0 10px 24px rgba(0,0,0,.55))}
 
 /* จอใหญ่/ตู้ทัชสกรีน: ขยายคอลัมน์ให้ใช้พื้นที่คุ้ม */
 @media (min-width:900px){.col{max-width:min(94vw,1100px)}.grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}.gm-wrap{max-width:1100px}}
@@ -681,3 +681,49 @@ body[data-theme=wedding] .seg .opt.on{background:var(--acc);color:var(--on)}
 }
 #view .su .card>.label:first-child{border-bottom:0!important;padding-bottom:0!important}
 #spot-pick{--c:var(--acc);color:var(--on)}
+
+/* ===== ปุ่มและตัวเลือกให้เข้าชุดกับโลโก้ (แดงมันวาว ขอบเข้ม ตัวอักษรขาวหนา) ===== */
+.btn{background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 50%,rgba(0,0,0,.18)),var(--c);
+  border:1px solid rgba(0,0,0,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 3px 0 rgba(0,0,0,.55),0 10px 22px -12px var(--c);
+  font-weight:900;font-style:italic;letter-spacing:.4px;text-shadow:0 1px 0 rgba(0,0,0,.35)}
+.btn:active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 1px 0 rgba(0,0,0,.55);filter:brightness(.95)}
+.btn.cream{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.2);color:#fff;font-style:normal;text-shadow:none;box-shadow:0 3px 0 rgba(0,0,0,.45)}
+.btn.teal{--c:#FFFFFF;color:#120809;text-shadow:none}
+.btn.ink{--c:#1C1112;color:#fff}
+.btn.blush{--c:var(--acc3);color:#fff}
+.seg .opt.on{background:var(--acc);color:var(--on);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 2px 8px -2px var(--acc)}
+body[data-theme=signature] .gcard.feature::before{box-shadow:0 0 30px 3px var(--acc)}
+body[data-theme=signature] .sign{border-color:rgba(246,13,27,.35)}
+body[data-theme=signature] #bar::after{background:linear-gradient(90deg,transparent,var(--acc),transparent)}
+body[data-theme=signature] #hud .bar i{background:linear-gradient(90deg,#B00812,var(--acc),#FF5A63)}
+body[data-theme=signature] #hud .title{color:#fff}
+body[data-theme=signature] .gm-count b{color:var(--acc)}
+.sw{background:var(--acc);color:var(--on)}
+#splash::before{background:radial-gradient(circle,color-mix(in srgb,var(--acc) 26%,transparent) 0,transparent 42%)}
+.sp-bar i{background:linear-gradient(90deg,#8E0711,var(--acc),#FF6B73)}
+.spin i{border-top-color:var(--acc);border-right-color:var(--acc)}
+.spin i:nth-child(2){border-top-color:#fff}
+.spin i:nth-child(3){background:radial-gradient(circle,#fff,var(--acc) 55%,transparent 70%)}
+.at-ring{background:conic-gradient(from 0deg,transparent,var(--acc),transparent 30%,#fff 55%,transparent 80%)}
+
+/* ===== การ์ดเกม/ไทล์ ให้เข้าชุดโลโก้ (ดำ-แดง ตัวหนังสือขาว) ===== */
+.gcard,.gm-tile{background:linear-gradient(180deg,#1E1416,#120B0C)!important;color:#fff!important;border:1px solid rgba(255,255,255,.1)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 3px 0 rgba(0,0,0,.6),0 14px 28px -14px rgba(0,0,0,.8)!important}
+.gcard .art{background:radial-gradient(ellipse at 50% 62%,color-mix(in srgb,var(--acc) 34%,transparent),transparent 68%),linear-gradient(180deg,#2A1A1C,#160E0F);
+  border-bottom:2px solid var(--acc)!important}
+.gcard .art svg{filter:drop-shadow(0 6px 10px rgba(0,0,0,.55))}
+.gcard .meta .label,.gcard .meta .small{color:#B9AEB0!important;opacity:1!important}
+.gcard .meta .label:last-child{color:var(--acc)!important;font-weight:800}
+.gcard .title{color:#fff;font-style:italic;font-weight:900}
+.gcard.feature{background:linear-gradient(110deg,#2A0A0D,#140A0B 60%)!important;border-color:color-mix(in srgb,var(--acc) 45%,transparent)!important}
+.gcard.feature .art{border-bottom:0!important;border-right:2px solid var(--acc)!important}
+.gcard.feature .display{color:#fff;font-style:italic}
+.gcard.feature .meta .label:first-child{color:var(--acc)!important;letter-spacing:2px}
+.gcard:active{border-color:var(--acc)!important}
+.gm-art{background:radial-gradient(ellipse at 50% 62%,color-mix(in srgb,var(--acc) 30%,transparent),transparent 70%),#1F1517}
+.gm-name{color:#fff}
+.su-art{background:radial-gradient(ellipse at 50% 62%,color-mix(in srgb,var(--acc) 34%,transparent),transparent 70%),linear-gradient(180deg,#2A1A1C,#160E0F)!important;border-color:color-mix(in srgb,var(--acc) 45%,transparent)}
+.gcard.feature .art{background:radial-gradient(ellipse at 50% 55%,color-mix(in srgb,var(--acc) 38%,transparent),transparent 70%),linear-gradient(180deg,#2A1A1C,#160E0F)!important}
+.sign{background:radial-gradient(ellipse at 50% 40%,color-mix(in srgb,var(--acc) 22%,transparent),transparent 65%),linear-gradient(180deg,#1C1213,#0F0909)}
+#view .scroll .card,.mbox{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.01)),#160E0F}
+#hud{background:rgba(22,14,15,.92)}
