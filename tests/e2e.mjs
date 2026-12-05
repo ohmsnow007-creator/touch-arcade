@@ -45,6 +45,15 @@ const INIT = () => {
   };
 };
 
+async function pdrag(page, x1, y1, x2, y2) {
+  await page.evaluate(([a, b, c, d]) => {
+    const el = document.elementFromPoint(a, b), st = document.getElementById('du-stage');
+    T.ev(el, 'pointerdown', a, b, 7);
+    for (let i = 1; i <= 8; i++) T.ev(st, 'pointermove', a + ((c - a) * i) / 8, b + ((d - b) * i) / 8, 7);
+    T.ev(st, 'pointerup', c, d, 7);
+  }, [x1, y1, x2, y2]);
+}
+
 async function openApp(browser, viewport, label) {
   const ctx = await browser.newContext({ viewport, hasTouch: true, isMobile: viewport.width < 600 });
   const page = await ctx.newPage();
@@ -667,15 +676,60 @@ async function run(S) {
   await page.click('#du-rand');
   const after = await page.$eval('.du-svg', (e) => e.outerHTML.length);
   check(L + 'แต่งตัว: ปุ่มสุ่มชุดเปลี่ยนภาพ', before !== after);
+  // ท่าทางคู่ทุกท่า วาดได้ไม่พัง
+  const poses = await page.evaluate(() => Object.keys(A.dress.POSES).map((k) => { A._dress.set('scene', 'pose', k); return [k, document.querySelectorAll('#du-stage .ch').length]; }));
+  check(L + 'แต่งตัว: ท่าทางคู่ 6 ท่า แสดงตัวละครครบทุกท่า', poses.length === 6 && poses.every((x) => x[1] >= 2), poses);
+  // ของตกแต่ง
+  await page.click('.du-tab[data-tab="decor"]');
+  const nStk = await page.evaluate(() => A.dress.STK.length);
+  check(L + 'แต่งตัว: มีของตกแต่ง 50–100 ชิ้น', nStk >= 50 && nStk <= 100, nStk);
+  await page.click('.du-stkop');
+  await page.click('.du-cat[data-cat="stk-word"]');
+  await page.click('.du-stkop');
+  check(L + 'แต่งตัว: แตะของตกแต่งแล้ววางบนภาพ', (await page.$$('#du-stage [data-si]')).length === 2);
+  const g1 = await (await page.$('#du-stage [data-si="1"]')).boundingBox();
+  await pdrag(page, g1.x + g1.width / 2, g1.y + g1.height / 2, g1.x + g1.width / 2 - 40, g1.y + g1.height / 2 + 50);
+  const k1 = await page.evaluate(() => A._dress.st.stk[1].slice());
+  await page.click('#stk-up');
+  await page.click('#stk-rot');
+  const k2 = await page.evaluate(() => A._dress.st.stk[1].slice());
+  check(L + 'แต่งตัว: ลากย้าย/ขยาย/หมุนของตกแต่งได้', k2[1] === k1[1] && k2[3] > k1[3] && k2[4] === 30 && (k1[1] !== 200 || k1[2] !== 150), [k1, k2]);
+  await page.click('#stk-del');
+  check(L + 'แต่งตัว: ลบของตกแต่งได้', (await page.evaluate(() => A._dress.st.stk.length)) === 1);
+  // เขียนคำอวยพร
+  await page.click('#du-draw');
+  const dsb = await (await page.$('#du-stage svg')).boundingBox();
+  await pdrag(page, dsb.x + dsb.width * 0.4, dsb.y + dsb.height * 0.2, dsb.x + dsb.width * 0.6, dsb.y + dsb.height * 0.25);
+  const ink = await page.evaluate(() => A._dress.st.ink.length);
+  check(L + 'แต่งตัว: โหมดเขียนคำอวยพร ลากนิ้วแล้วเกิดลายเส้น', ink === 1, ink);
+  await page.click('#du-undo');
+  check(L + 'แต่งตัว: ย้อนกลับลายเส้นได้', (await page.evaluate(() => A._dress.st.ink.length)) === 0);
+  await pdrag(page, dsb.x + dsb.width * 0.4, dsb.y + dsb.height * 0.2, dsb.x + dsb.width * 0.6, dsb.y + dsb.height * 0.25);
+  // หน้าผลงาน + QR + ลิงก์เปิดบนมือถือได้ข้อมูลเดิม
+  await page.click('#du-finish');
+  await page.waitForSelector('#du-qr svg', { timeout: 10000 });
+  await page.waitForSelector('#du-result', { state: 'attached', timeout: 10000 });
+  const link = await page.evaluate(() => A._dress.link);
+  check(L + 'แต่งตัว: เสร็จแล้วได้รูป + QR สำหรับสแกน', /#s=[zr]/.test(link || '') && link.length <= 1000, link && link.length);
   await page.click('#du-save');
   await page.waitForFunction(() => A._dress.saved >= 1, null, { timeout: 6000 }).catch(() => {});
   check(L + 'แต่งตัว: บันทึกเป็นรูป PNG ได้', (await page.evaluate(() => A._dress.saved)) >= 1);
-  await page.click('#du-show-btn');
-  check(L + 'แต่งตัว: โชว์ผลงานเต็มจอ', (await page.$('#du-show')) !== null);
+  const rt = await page.evaluate(async (u) => { const d = await A.dress.readLink(u.slice(u.indexOf('#'))); const s = A._dress.st; return d.st.stk.length === s.stk.length && d.st.ink.length === s.ink.length && d.st.bride.dress === s.bride.dress && d.st.scene.pose === s.scene.pose; }, link);
+  check(L + 'แต่งตัว: ข้อมูลใน QR ถอดกลับได้ตรงกับที่แต่ง', rt === true);
   await page.click('#du-close');
   const sbt = await page.evaluate(() => { A.scoreboard(); return [...document.querySelectorAll('[data-id]')].map((e) => e.dataset.id); });
   check(L + 'แต่งตัว: ไม่อยู่ในสกอร์บอร์ด (เกมไม่มีคะแนน) เกมอื่นยังอยู่', !sbt.includes('dressup') && sbt.includes('wheel') && sbt.includes('cake'), sbt);
   await noErr(S, L + 'แต่งตัวบ่าวสาว');
+  if (sharp) {
+    const ph = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    const perr = [];
+    ph.on('pageerror', (e) => perr.push(e.message));
+    await ph.goto(URL + link.slice(link.indexOf('#')));
+    const ok = await ph.waitForSelector('#share-img', { timeout: 10000 }).then(() => true).catch(() => false);
+    const sz = ok ? await ph.$eval('#share-img', (i) => i.naturalWidth) : 0;
+    check(L + 'แต่งตัว: เปิดลิงก์จาก QR บนมือถือ เห็นรูปพร้อมปุ่มบันทึก', ok && sz === 1000 && (await ph.$('#share-save')) !== null && !perr.length, { sz, perr });
+    await ph.close();
+  }
 
 
   // ---------- จับคู่ภาพความรัก ----------

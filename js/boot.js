@@ -29,7 +29,8 @@
     };
     requestAnimationFrame(f);
   })();
-  A.home();
+  // เปิดจาก QR ของเกมแต่งตัว: แสดงรูปให้บันทึก ไม่เข้าหน้าตู้เกม
+  if (/[#&]s=[zr]/.test(location.hash) && A.dress) A.dress.viewShare(); else A.home();
   // หน้าโหลด: รอให้โลโก้พร้อมและแสดงอย่างน้อย ~1.4 วินาที (ข้ามทันทีเมื่อรันเทสต์อัตโนมัติ)
   (function () {
     const sp = document.getElementById('splash');

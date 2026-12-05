@@ -42,12 +42,14 @@
     glasses: [['none', 'ไม่ใส่'], ['round', 'แว่นกลม'], ['sun', 'แว่นดำ']],
     bout: [['0', 'ไม่ติด'], ['1', 'ดอกไม้ติดอก']],
     bg: [['garden', 'สวนดอกไม้'], ['church', 'โบสถ์'], ['beach', 'ชายหาด'], ['night', 'ปาร์ตี้ยามค่ำ'], ['pastel', 'พาสเทล'], ['thai', 'ศาลาไทย']],
-    pose: [['side', 'ยืนคู่กัน'], ['hold', 'จับมือ']],
+    pose: [['side', 'ยืนคู่กัน'], ['hold', 'จับมือ'], ['wave', 'โบกมือทักทาย'], ['heart', 'มือหัวใจคู่'], ['cheek', 'แก้มชนแก้ม'], ['hug', 'โอบเอว']],
   };
   const DEF = {
     bride: { skin: 0, hair: 'bun', hairc: 1, dress: 'ball', dressc: 0, sash: 2, head: 'tiara', veil: 'long', ear: 'pearl', neck: 'pearl', glove: '0', bouq: 'rose', bouqc: 0, expr: 'smile' },
     groom: { skin: 1, hair: 'swept', hairc: 0, suit: 'tux', suitc: 0, gneck: 'bow', gneckc: 0, hat: 'none', glasses: 'none', boutc: 0, bout: '1', expr: 'smile' },
     scene: { bg: 'garden', pose: 'side', hearts: 1, sparkle: 1, banner: 1 },
+    stk: [],
+    ink: [],
   };
   const BQ = ['#E5402A', '#F5A3B5', '#F6C44B', '#FFF3DA', '#9B6FC7'];
 
@@ -102,7 +104,9 @@
   }
 
   /* ---------- เจ้าสาว ---------- */
-  function bride(b, sk, sd) {
+  // P = ท่าแขน { L:[cx,cy,hx,hy], R:[...] } พิกัดเฉพาะตัว (ไม่ส่ง = ท่าปกติ)
+  function bride(b, sk, sd, P) {
+    P = P || {};
     const dc = DRESSC[b.dressc], dk = darken(dc, 0.13), hc = HAIRC[b.hairc], ac = ACC[b.sash];
     const isThai = b.dress === 'thai' || b.dress === 'thai2';
     const gold = '#E9B24B';
@@ -150,7 +154,9 @@
     // แขน
     const hold = b.bouq !== 'none';
     const hx = hold ? 12 : 34, hy = hold ? 254 : 262;
-    const arm = (sgn) => '<path d="M' + sgn * 30 + ' 222Q' + sgn * 40 + ' 244 ' + sgn * hx + ' ' + hy + '" fill="none" stroke="' + INK + '" stroke-width="15" stroke-linecap="round"/><path d="M' + sgn * 30 + ' 222Q' + sgn * 40 + ' 244 ' + sgn * hx + ' ' + hy + '" fill="none" stroke="' + sk + '" stroke-width="9" stroke-linecap="round"/>';
+    const armC = b.glove === '1' ? '#fff' : sk;
+    const armOf = (sgn) => P[sgn < 0 ? 'L' : 'R'] || [sgn * 40, 244, sgn * hx, hy];
+    const arm = (sgn) => { const a = armOf(sgn), d = 'M' + sgn * 30 + ' 222Q' + a[0] + ' ' + a[1] + ' ' + a[2] + ' ' + a[3]; return '<path d="' + d + '" fill="none" stroke="' + INK + '" stroke-width="15" stroke-linecap="round"/><path d="' + d + '" fill="none" stroke="' + armC + '" stroke-width="9" stroke-linecap="round"/>'; };
     s += arm(-1) + arm(1);
     s += upper;
     // เครื่องแต่งตัวท่อนบน
@@ -158,12 +164,8 @@
     s += '<path d="M-5 256L-12 272L-3 266L0 276L3 266L12 272L5 256Z" fill="' + ac + '" ' + O + ' stroke-width="2"/>';
     if (b.dress === 'aline' || b.dress === 'thai2') s += circ(-31, 222, 11, base) + circ(31, 222, 11, base);
     if (isThai) s += path('M-24 214L24 244L20 262L-22 262Z', gold, 'opacity=".95"') + '<path d="M-24 214L24 244" stroke="' + INK + '" stroke-width="2" stroke-dasharray="3 4" fill="none"/>' + (b.dress === 'thai2' ? '<circle cx="-30" cy="224" r="9" fill="' + gold + '" ' + O + ' stroke-width="2"/><circle cx="30" cy="224" r="9" fill="' + gold + '" ' + O + ' stroke-width="2"/>' : '');
-    if (b.glove === '1') {
-      const gl = (sgn) => '<path d="M' + sgn * 36 + ' 240Q' + sgn * 38 + ' 250 ' + sgn * hx + ' ' + hy + '" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round"/>';
-      s += gl(-1) + gl(1);
-    }
-    s += circ(-hx, hy, 6, sk) + circ(hx, hy, 6, sk);
-    if (b.glove === '1') s += circ(-hx, hy, 6.5, '#fff') + circ(hx, hy, 6.5, '#fff');
+    const HL = armOf(-1), HR = armOf(1);
+    s += circ(HL[2], HL[3], b.glove === '1' ? 6.5 : 6, armC) + circ(HR[2], HR[3], b.glove === '1' ? 6.5 : 6, armC);
     // สร้อย
     if (b.neck === 'pearl') { let pr = ''; for (let i = 0; i < 9; i++) { const a = Math.PI * (0.12 + i * 0.095); pr += circ(Math.cos(a) * 17 * -1 + 0, 205 + Math.sin(a) * 9, 3.4, '#fff'); } s += '<g transform="translate(0,0)">' + pr + '</g>'; }
     if (b.neck === 'gold') s += '<path d="M-16 202Q0 222 16 202" fill="none" stroke="' + gold + '" stroke-width="3.4"/>' + circ(0, 216, 4, '#E5402A');
@@ -181,17 +183,23 @@
     if (b.ear === 'drop') s += '<path d="M-50 164L-50 180M50 164L50 180" stroke="#E9B24B" stroke-width="2.4"/>' + circ(-50, 184, 5, '#3B7DD8') + circ(50, 184, 5, '#3B7DD8');
     // ช่อดอกไม้
     if (hold) {
+      // ช่อดอกไม้อยู่ที่มือที่ยังลดต่ำ (ถ้ายกแขนทั้งสองข้าง ใช้มือซ้าย)
+      const bh = HL[3] > 230 ? HL : HR[3] > 230 ? HR : HL;
+      const both = !P.L && !P.R;
+      s += '<g transform="translate(' + (both ? 0 : bh[2]) + ' ' + (both ? 0 : bh[3] - 258) + ')">';
       const bc = BQ[b.bouqc] || BQ[0];
       s += '<path d="M-6 280L0 300L6 280Z" fill="#3E9B4F" ' + O + ' stroke-width="2.4"/>';
       const pts = b.bouq === 'wild' ? [[-14, 256, 9], [0, 248, 10], [14, 256, 9], [-6, 268, 8], [8, 268, 8]] : [[-12, 254, 11], [4, 250, 11], [14, 262, 10], [-6, 266, 10], [4, 270, 9]];
       pts.forEach(([x, y, r], i) => { s += circ(x, y, r, b.bouq === 'wild' ? [bc, '#FFF3DA', '#F6C44B'][i % 3] : bc) + circ(x, y, r * 0.36, i % 2 ? '#FFF3DA' : darken(bc, 0.3), false); });
       s += ell(-16, 268, 10, 5, '#3E9B4F', true, 'transform="rotate(-30 -16 268)"') + ell(16, 270, 10, 5, '#3E9B4F', true, 'transform="rotate(30 16 270)"');
+      s += '</g>';
     }
     return s;
   }
 
   /* ---------- เจ้าบ่าว ---------- */
-  function groom(g, sk, sd) {
+  function groom(g, sk, sd, P) {
+    P = P || {};
     const hc = HAIRC[g.hairc], sc = SUITC[g.suitc], sc2 = darken(sc, 0.18), ac = ACC[g.gneckc];
     const thai = g.suit === 'thai';
     const shirt = '#FFFDF6';
@@ -205,9 +213,13 @@
     s += rect(-9, 190, 18, 24, 6, sd, false);
     // แขน
     const jc = g.suit === 'vest' ? shirt : sc;
-    const arm = (sgn) => '<path d="M' + sgn * 32 + ' 220L' + sgn * 42 + ' 292" fill="none" stroke="' + INK + '" stroke-width="20" stroke-linecap="round"/><path d="M' + sgn * 32 + ' 220L' + sgn * 42 + ' 292" fill="none" stroke="' + jc + '" stroke-width="14" stroke-linecap="round"/>';
-    s += arm(-1) + arm(1);
-    s += circ(-42, 296, 7, sk) + circ(42, 296, 7, sk);
+    const gArm = (sgn) => P[sgn < 0 ? 'L' : 'R'] || [sgn * 37, 256, sgn * 42, 292];
+    const arm = (sgn) => { const a = gArm(sgn), d = 'M' + sgn * 32 + ' 220Q' + a[0] + ' ' + a[1] + ' ' + a[2] + ' ' + a[3]; return '<path d="' + d + '" fill="none" stroke="' + INK + '" stroke-width="20" stroke-linecap="round"/><path d="' + d + '" fill="none" stroke="' + jc + '" stroke-width="14" stroke-linecap="round"/>'; };
+    const hand = (sgn) => { const a = gArm(sgn), dx = a[2] - a[0], dy = a[3] - a[1], l = Math.hypot(dx, dy) || 1; return circ(a[2] + (dx / l) * 4, a[3] + (dy / l) * 4, 7, sk); };
+    // แขนที่โอบ (ยื่นข้ามตัวเจ้าสาว) วาดทีหลังสุดให้อยู่ด้านหน้า
+    const front = P.frontL;
+    s += (front ? '' : arm(-1)) + arm(1);
+    s += (front ? '' : hand(-1)) + hand(1);
     // ตัว
     s += path('M-32 210Q0 200 32 210L36 304L-36 304Z', jc);
     if (g.suit === 'vest') s += path('M-26 214L-6 214L0 304L-30 304Z', ACC[g.gneckc]) + path('M26 214L6 214L0 304L30 304Z', ACC[g.gneckc]) + circ(-4, 250, 2.6, '#F6C44B', false) + circ(-4, 272, 2.6, '#F6C44B', false);
@@ -228,6 +240,7 @@
     if (g.glasses === 'sun') s += path('M-35 144L-4 144L-6 162Q-18 168-30 162Z', '#1A1410') + path('M35 144L4 144L6 162Q18 168 30 162Z', '#1A1410') + '<path d="M-4 148L4 148" stroke="' + INK + '" stroke-width="3"/><path d="M-30 148l8-2" stroke="#fff" stroke-width="2.4" opacity=".6"/>';
     if (g.hat === 'top') s += rect(-27, 54, 54, 50, 5, '#2A2833') + rect(-27, 90, 54, 9, 0, ACC[g.gneckc], false) + ell(0, 106, 44, 9, '#2A2833', true);
     if (g.hat === 'bowler') s += path('M-34 106C-34 62 34 62 34 106Z', '#2A2833') + rect(-34, 98, 68, 8, 0, ACC[g.gneckc], false) + ell(0, 108, 46, 8, '#2A2833', true);
+    if (front) s += arm(-1) + hand(-1);
     return s;
   }
 
@@ -248,22 +261,77 @@
     return out();
   }
 
+  /* ---------- ของตกแต่ง (สติกเกอร์) 18 แบบ × 4 สี + ข้อความ 4 แบบ = 76 ชิ้น วาดรอบจุด 0,0 ขนาดราว ±24 ---------- */
+  const SO = 'stroke="' + INK + '" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"';
+  const sp = (d, f, x) => '<path d="' + d + '" fill="' + f + '" ' + (x && /stroke-width/.test(x) ? SO.replace(/stroke-width="[^"]*"/, '') : SO) + ' ' + (x || '') + '/>';
+  const sc_ = (x, y, r, f, ol) => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + f + '" ' + (ol === false ? '' : SO) + '/>';
+  const HEARTD = 'M0 18C-22 4-24-12-12-17C-5-20 0-13 0-9C0-13 5-20 12-17C24-12 22 4 0 18Z';
+  const SHAPES = [
+    { g: 'love', n: 'หัวใจ', c: ['#E5402A', '#F5A3B5', '#F6C44B', '#9B6FC7'], d: (c) => sp(HEARTD, c) + '<path d="M-10-10Q-7-14-3-11" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".75"/>' },
+    { g: 'love', n: 'หัวใจคู่', c: ['#E5402A', '#F5A3B5', '#F6C44B', '#3B7DD8'], d: (c) => '<g transform="translate(-7 -3) scale(.7)">' + sp(HEARTD, lighten(c, 0.35)) + '</g><g transform="translate(7 4) scale(.75)">' + sp(HEARTD, c) + '</g>' },
+    { g: 'love', n: 'ดาว', c: ['#F6C44B', '#FFF3DA', '#F5A3B5', '#3B7DD8'], d: (c) => sp('M0-20L6-7L20-6L9 4L12 18L0 11L-12 18L-9 4L-20-6L-6-7Z', c) },
+    { g: 'love', n: 'ประกาย', c: ['#F6C44B', '#FFFFFF', '#F5A3B5', '#7FD1E8'], d: (c) => sp('M0-22L4-4L22 0L4 4L0 22L-4 4L-22 0L-4-4Z', c) + sp('M15-15L16-12L19-11L16-10L15-7L14-10L11-11L14-12Z', c, 'stroke-width="1.6"') },
+    { g: 'flower', n: 'ดอกไม้', c: ['#F5A3B5', '#FFF3DA', '#9B6FC7', '#F6C44B'], d: (c) => [0, 72, 144, 216, 288].map((a) => '<ellipse cx="0" cy="-10" rx="7" ry="10" fill="' + c + '" ' + SO + ' transform="rotate(' + a + ')"/>').join('') + sc_(0, 0, 5.5, '#F6C44B') },
+    { g: 'flower', n: 'กุหลาบ', c: ['#E5402A', '#F5A3B5', '#FFF3DA', '#F6C44B'], d: (c) => '<ellipse cx="-12" cy="12" rx="9" ry="4.5" fill="#3E9B4F" ' + SO + ' transform="rotate(-30 -12 12)"/>' + sc_(0, 0, 14, c) + '<path d="M-7-2Q0-11 7-2Q2 6-5 2Q-2-4 3-2" fill="none" stroke="' + darken(c, 0.3) + '" stroke-width="2.4" stroke-linecap="round"/>' },
+    { g: 'flower', n: 'ทิวลิป', c: ['#E5402A', '#F5A3B5', '#F6C44B', '#9B6FC7'], d: (c) => '<path d="M0 4V22" stroke="#3E9B4F" stroke-width="3"/>' + sp('M0 18Q-12 10-8 4L0 14Z', '#3E9B4F') + sp('M-12-14L-6-6L0-16L6-6L12-14L12 0Q0 12-12 0Z', c) },
+    { g: 'flower', n: 'ใบไม้', c: ['#3E9B4F', '#8CCB8F', '#C9A227', '#1E8A78'], d: (c) => '<path d="M-16 18Q0 0 16-18" stroke="' + darken(c, 0.25) + '" stroke-width="2.6" fill="none"/>' + [[-8, 9, -40], [0, 0, -40], [8, -9, -40], [-4, 12, 50], [4, 3, 50], [12, -6, 50]].map(([x, y, r]) => '<ellipse cx="' + x + '" cy="' + y + '" rx="7" ry="3.6" fill="' + c + '" ' + SO + ' transform="rotate(' + r + ' ' + x + ' ' + y + ')"/>').join('') },
+    { g: 'party', n: 'ลูกโป่ง', c: ['#E5402A', '#F5A3B5', '#3B7DD8', '#F6C44B'], d: (c) => '<path d="M0 12Q-4 18 2 24" stroke="' + INK + '" stroke-width="1.8" fill="none"/>' + sp('M0 12C-14 8-16-8-12-14C-6-24 6-24 12-14C16-8 14 8 0 12Z', c) + sp('M-3 12L3 12L0 15Z', c, 'stroke-width="1.6"') + '<path d="M-6-12Q-3-16 1-15" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".7"/>' },
+    { g: 'party', n: 'ของขวัญ', c: ['#E5402A', '#3B7DD8', '#9B6FC7', '#1E8A78'], d: (c) => sp('M-16-4H16V18H-16Z', c) + sp('M-18-10H18V-2H-18Z', lighten(c, 0.15)) + '<path d="M0-10V18" stroke="#F6C44B" stroke-width="5"/><path d="M0-10V18" stroke="' + INK + '" stroke-width="1.2" opacity=".0"/>' + sp('M0-10C-10-22-16-12-6-10ZM0-10C10-22 16-12 6-10Z', '#F6C44B', 'stroke-width="2"') },
+    { g: 'party', n: 'แก้วแชมเปญ', c: ['#F2DE8A', '#F5A3B5', '#FFF3DA', '#F6C44B'], d: (c) => '<g transform="rotate(-12)">' + sp('M-6-18H6L4-2Q0 2-4-2Z', c) + '<path d="M0 0V14M-6 16H6" stroke="' + INK + '" stroke-width="2.4" stroke-linecap="round"/></g><g transform="rotate(12) translate(6 0)">' + sp('M-6-18H6L4-2Q0 2-4-2Z', c) + '<path d="M0 0V14M-6 16H6" stroke="' + INK + '" stroke-width="2.4" stroke-linecap="round"/></g>' + sc_(1, -22, 2.2, '#fff', false) + sc_(-4, -26, 1.6, '#fff', false) },
+    { g: 'party', n: 'เค้ก', c: ['#F5A3B5', '#FFF3DA', '#9B6FC7', '#7FD1E8'], d: (c) => sp('M-16 4H16V18H-16Z', c) + sp('M-11-8H11V4H-11Z', lighten(c, 0.3)) + '<path d="M-16 8Q-12 12-8 8T0 8T8 8T16 8" stroke="#fff" stroke-width="2.4" fill="none"/>' + '<path d="M0-8V-15" stroke="' + INK + '" stroke-width="2.4"/>' + sp('M0-22Q4-17 0-15Q-4-17 0-22Z', '#F6C44B', 'stroke-width="1.6"') },
+    { g: 'wed', n: 'แหวนเพชร', c: ['#F6C44B', '#D9DDE2', '#F5A3B5', '#E9B24B'], d: (c) => '<circle cx="0" cy="6" r="13" fill="none" stroke="' + INK + '" stroke-width="7"/><circle cx="0" cy="6" r="13" fill="none" stroke="' + c + '" stroke-width="4"/>' + sp('M-8-12L-4-18H4L8-12L0-4Z', '#BFE9FF') + '<path d="M-4-18L0-12L4-18M-8-12H8" stroke="' + INK + '" stroke-width="1.4" fill="none"/>' },
+    { g: 'wed', n: 'แหวนคู่', c: ['#F6C44B', '#D9DDE2', '#F5A3B5', '#E9B24B'], d: (c) => ['-6', '6'].map((x) => '<circle cx="' + x + '" cy="2" r="11" fill="none" stroke="' + INK + '" stroke-width="6.4"/><circle cx="' + x + '" cy="2" r="11" fill="none" stroke="' + c + '" stroke-width="3.6"/>').join('') },
+    { g: 'wed', n: 'นกพิราบ', c: ['#FFFFFF', '#FFF3DA', '#D7EFF7', '#F5D6DE'], d: (c) => sp('M-18 4Q-6-2 4 0L16-6L12 2Q20 4 14 8Q2 16-12 10Z', c) + sp('M-4 0Q0-16 10-20Q8-6 2 2Z', lighten(c, 0.2)) + sc_(11, 0, 1.6, INK, false) + sp('M16-6L22-6L17-3Z', '#F6C44B', 'stroke-width="1.4"') },
+    { g: 'wed', n: 'ระฆัง', c: ['#F6C44B', '#FFF3DA', '#F5A3B5', '#D9DDE2'], d: (c) => sp('M-14 10Q-14-14 0-16Q14-14 14 10L18 14H-18Z', c) + sc_(0, 16, 4, darken(c, 0.2)) + sp('M-6-20H6L0-14Z', '#E5402A', 'stroke-width="1.6"') },
+    { g: 'wed', n: 'โบว์', c: ['#E5402A', '#F5A3B5', '#3B7DD8', '#FFF3DA'], d: (c) => sp('M0 0C-18-16-24 2-18 8C-10 12-4 6 0 0C4 6 10 12 18 8C24 2 18-16 0 0Z', c) + sp('M-3 0L-10 20L-4 16L0 20Z', darken(c, 0.12), 'stroke-width="2"') + sp('M3 0L10 20L4 16L0 20Z', darken(c, 0.12), 'stroke-width="2"') + sc_(0, 0, 4.4, darken(c, 0.2)) },
+    { g: 'wed', n: 'จดหมายรัก', c: ['#FFF3DA', '#F5D6DE', '#D7EFF7', '#FFFFFF'], d: (c) => sp('M-18-12H18V14H-18Z', c) + '<path d="M-18-12L0 4L18-12" fill="none" stroke="' + INK + '" stroke-width="2.4" stroke-linejoin="round"/>' + '<g transform="translate(0 4) scale(.4)">' + sp(HEARTD, '#E5402A') + '</g>' },
+  ];
+  const WORDS = [['LOVE', '#E5402A', 'Georgia,serif'], ['Mr & Mrs', '#1A1410', 'Georgia,serif'], ['Just Married', '#9B2A3A', 'Georgia,serif'], ['ยินดีด้วย', '#E5402A', 'sans-serif']];
+  const STK = [];
+  SHAPES.forEach((sh) => sh.c.forEach((c) => STK.push({ g: sh.g, n: sh.n, svg: sh.d(c) })));
+  WORDS.forEach(([t, c, f]) => { const w = t.length * 7 + 14; STK.push({ g: 'word', n: t, w, svg: '<rect x="' + -w / 2 + '" y="-12" width="' + w + '" height="24" rx="12" fill="#FFF3DA" ' + SO + '/><text x="0" y="5" text-anchor="middle" font-family="' + f + '" font-weight="800" font-size="13" fill="' + c + '">' + t.replace('&', '&amp;') + '</text>' }); });
+  const STK_GROUPS = [['love', 'หัวใจ & ดาว'], ['flower', 'ดอกไม้'], ['party', 'ปาร์ตี้'], ['wed', 'งานแต่ง'], ['word', 'ข้อความ']];
+  const MAX_STK = 40;
+  const stkSvg = (k, sel) => { const [id, x, y, sz, r] = k; const it = STK[id]; if (!it) return ''; return '<g data-si="' + sel.i + '" transform="translate(' + x + ' ' + y + ') rotate(' + r + ') scale(' + sz + ')">' + (sel.on ? '<circle r="30" fill="rgba(255,255,255,.18)" stroke="#fff" stroke-width="' + 2 / sz + '" stroke-dasharray="' + 6 / sz + ' ' + 4 / sz + '"/>' : '<circle r="26" fill="transparent"/>') + it.svg + '</g>'; };
+
+  /* ---------- ลายเส้นคำอวยพร ---------- */
+  const INKC = ['#1A1410', '#FFFFFF', '#E5402A', '#F5A3B5', '#F6C44B', '#3B7DD8', '#1E8A78', '#9B6FC7'];
+  const INKW = [4, 8, 14];
+  const strokePath = (p) => {
+    if (p.length < 4) return p.length === 2 ? 'M' + p[0] + ' ' + p[1] + 'l0.1 0' : '';
+    let d = 'M' + p[0] + ' ' + p[1];
+    for (let i = 2; i < p.length - 2; i += 2) d += 'Q' + p[i] + ' ' + p[i + 1] + ' ' + ((p[i] + p[i + 2]) / 2).toFixed(1) + ' ' + ((p[i + 1] + p[i + 3]) / 2).toFixed(1);
+    return d + 'L' + p[p.length - 2] + ' ' + p[p.length - 1];
+  };
+  const inkSvg = (ink) => (ink || []).map((s) => '<path d="' + strokePath(s.p) + '" fill="none" stroke="' + INKC[s.c] + '" stroke-width="' + INKW[s.w] + '" stroke-linecap="round" stroke-linejoin="round"' + (s.c === 1 ? ' style="paint-order:stroke"' : '') + '/>').join('');
+
+  /* ---------- ท่าทางคู่ (พิกัดแขนเฉพาะตัว: [จุดโค้ง x,y, ปลายมือ x,y]) ---------- */
+  const POSES = {
+    side: { x1: 112, x2: 288 },
+    hold: { x1: 138, x2: 262, link: true },
+    wave: { x1: 138, x2: 262, link: true, B: { L: [-66, 196, -58, 150] }, G: { R: [66, 196, 60, 148] } },
+    heart: { x1: 144, x2: 256, heart: true, B: { R: [52, 214, 46, 236] }, G: { L: [-52, 214, -46, 236] } },
+    cheek: { x1: 140, x2: 260, rb: 6, rg: -6, link: true },
+    hug: { x1: 150, x2: 250, rb: 3, rg: -4, B: { R: [62, 206, 74, 222] }, G: { L: [-66, 264, -104, 258], frontL: true } },
+  };
+
   /* ---------- ประกอบทั้งภาพ ---------- */
   function compose(st, who, opts) {
     opts = opts || {};
     const b = st.bride, g = st.groom, sc = st.scene;
     const both = who === 'both';
-    let x1 = 112, x2 = 288;
-    if (sc.pose === 'hold' && both) { x1 = 138; x2 = 262; }
-    const wrap = (inner, x, kls) => '<g transform="translate(' + x + ',0)"><g class="ch ' + kls + '">' + inner + '</g></g>';
+    const PO = both ? (POSES[sc.pose] || POSES.side) : POSES.side;
+    const x1 = PO.x1, x2 = PO.x2;
+    const wrap = (inner, x, kls, rot) => '<g transform="translate(' + x + ',0)' + (rot ? ' rotate(' + rot + ' 0 380)' : '') + '"><g class="ch ' + kls + '">' + inner + '</g></g>';
     let chars = '';
     const sh = (x, rx) => ell(x, 382, rx, 8, 'rgba(0,0,0,.22)');
-    const B = () => bride(b, SKIN[b.skin], SKIN_D[b.skin]);
-    const G = () => groom(g, SKIN[g.skin], SKIN_D[g.skin]);
+    const B = () => bride(b, SKIN[b.skin], SKIN_D[b.skin], both ? PO.B : null);
+    const G = () => groom(g, SKIN[g.skin], SKIN_D[g.skin], both ? PO.G : null);
     const tr = (inner, k) => '<g transform="translate(200 440) scale(' + k + ') translate(-200 -440)">' + inner + '</g>';
     if (both) {
-      chars += sh(x1, 70) + sh(x2, 40) + wrap(B(), x1, 'ch bob1') + wrap(G(), x2, 'ch bob2');
-      if (sc.pose === 'hold') chars += '<path d="M' + (x1 + 30) + ' 262Q200 280 ' + (x2 - 42) + ' 296" fill="none" stroke="' + INK + '" stroke-width="14" stroke-linecap="round"/><path d="M' + (x1 + 30) + ' 262Q200 280 ' + (x2 - 42) + ' 296" fill="none" stroke="' + SKIN[b.skin] + '" stroke-width="8" stroke-linecap="round"/>' + circ(200, 280, 7, SKIN[g.skin]);
+      chars += sh(x1, 70) + sh(x2, 40) + wrap(B(), x1, 'ch bob1', PO.rb) + wrap(G(), x2, 'ch bob2', PO.rg);
+      if (PO.heart) chars += '<g transform="translate(200 214)"><path d="M0 24C-24 8-28-12-14-18C-6-21 0-14 0-10C0-14 6-21 14-18C28-12 24 8 0 24Z" fill="#E5402A" ' + O + ' stroke-width="3"/><path d="M-9-11Q-6-15-3-12" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".75"/></g>';
+      if (PO.link) chars += '<path d="M' + (x1 + 30) + ' 262Q200 280 ' + (x2 - 42) + ' 296" fill="none" stroke="' + INK + '" stroke-width="14" stroke-linecap="round"/><path d="M' + (x1 + 30) + ' 262Q200 280 ' + (x2 - 42) + ' 296" fill="none" stroke="' + SKIN[b.skin] + '" stroke-width="8" stroke-linecap="round"/>' + circ(200, 280, 7, SKIN[g.skin]);
     } else if (who === 'bride') chars += tr(sh(200, 70) + wrap(B(), 200, 'ch bob1'), 1.18);
     else chars += tr(sh(200, 40) + wrap(G(), 200, 'ch bob2'), 1.18);
     let fx = '';
@@ -271,10 +339,11 @@
     if (sc.sparkle) fx += [[100, 70], [300, 150], [40, 200], [360, 330], [170, 40]].map(([x, y], i) => '<path class="tw t' + (i % 3) + '" d="M' + x + ' ' + (y - 11) + 'L' + (x + 3) + ' ' + (y - 3) + 'L' + (x + 11) + ' ' + y + 'L' + (x + 3) + ' ' + (y + 3) + 'L' + x + ' ' + (y + 11) + 'L' + (x - 3) + ' ' + (y + 3) + 'L' + (x - 11) + ' ' + y + 'L' + (x - 3) + ' ' + (y - 3) + 'Z" fill="#F6C44B" stroke="' + INK + '" stroke-width="1.6"/>').join('');
     if (sc.banner) {
       const cfg = A.store.get('spot:cfg', {}) || {};
-      const t = (cfg.couple || '').trim() || 'Just Married';
+      const t = String(sc.title != null ? sc.title : (cfg.couple || '')).trim() || 'Just Married';
       fx += '<g><path d="M30 2Q200 26 370 2" fill="none" stroke="#6B5A48" stroke-width="3"/>' + '<rect x="120" y="8" width="160" height="28" rx="8" fill="#FFF3DA" ' + O + ' transform="rotate(-1.5 200 22)"/><text x="200" y="28" text-anchor="middle" font-family="Georgia,serif" font-weight="800" font-size="' + (t.length > 14 ? 13 : 17) + '" fill="#7A1F2B" transform="rotate(-1.5 200 22)">' + t.replace(/[<>&]/g, '') + '</text></g>';
     }
-    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 440" class="du-svg">' + scene(sc.bg) + chars + fx + '</svg>';
+    const stk = (st.stk || []).map((k, i) => stkSvg(k, { i, on: opts.sel === i })).join('');
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 440" class="du-svg">' + scene(sc.bg) + chars + fx + '<g class="du-stk">' + stk + '</g><g class="du-ink">' + inkSvg(st.ink) + '</g></svg>';
   }
   function thumb(kind, st, vb) {
     const inner = kind === 'bride' ? bride(st.bride, SKIN[st.bride.skin], SKIN_D[st.bride.skin]) : groom(st.groom, SKIN[st.groom.skin], SKIN_D[st.groom.skin]);
@@ -325,8 +394,162 @@
   const clone = (o) => JSON.parse(JSON.stringify(o));
   const loadState = () => {
     const s = A.store.get('dress:state', null);
-    return s && s.bride && s.groom && s.scene ? { bride: Object.assign({}, DEF.bride, s.bride), groom: Object.assign({}, DEF.groom, s.groom), scene: Object.assign({}, DEF.scene, s.scene) } : clone(DEF);
+    return s && s.bride && s.groom && s.scene ? { bride: Object.assign({}, DEF.bride, s.bride), groom: Object.assign({}, DEF.groom, s.groom), scene: Object.assign({}, DEF.scene, s.scene), stk: Array.isArray(s.stk) ? s.stk : [], ink: Array.isArray(s.ink) ? s.ink : [] } : clone(DEF);
   };
+
+
+  /* ---------- แปลงผลงานเป็นลิงก์สั้น (สำหรับ QR) — ไม่ต้องมีเซิร์ฟเวอร์ ข้อมูลอยู่ในลิงก์เอง ---------- */
+  const BF = [['skin'], ['hair', OPT.brideHair], ['hairc'], ['dress', OPT.dress], ['dressc'], ['sash'], ['head', OPT.head], ['veil', OPT.veil], ['ear', OPT.ear], ['neck', OPT.neck], ['glove', OPT.glove], ['bouq', OPT.bouq], ['bouqc'], ['expr', OPT.expr]];
+  const GF = [['skin'], ['hair', OPT.groomHair], ['hairc'], ['suit', OPT.suit], ['suitc'], ['gneck', OPT.gneck], ['gneckc'], ['hat', OPT.hat], ['glasses', OPT.glasses], ['bout', OPT.bout], ['boutc'], ['expr', OPT.expr]];
+  const SF = [['bg', OPT.bg], ['pose', OPT.pose], ['hearts'], ['sparkle'], ['banner']];
+  const WHO = ['both', 'bride', 'groom'];
+  const qx = (x) => Math.max(0, Math.min(255, Math.round((x / 400) * 255))), qy = (y) => Math.max(0, Math.min(255, Math.round((y / 440) * 255)));
+  const ux = (v) => Math.round((v / 255) * 4000) / 10, uy = (v) => Math.round((v / 255) * 4400) / 10;
+  // ลดจุดของเส้น (Ramer–Douglas–Peucker) บนตาราง 256×256
+  function rdp(pts, tol) {
+    if (pts.length <= 2 || tol <= 0) return pts;
+    const keep = new Uint8Array(pts.length); keep[0] = keep[pts.length - 1] = 1;
+    const stack = [[0, pts.length - 1]];
+    while (stack.length) {
+      const [a, b] = stack.pop(); const [x1, y1] = pts[a], [x2, y2] = pts[b];
+      let md = -1, mi = -1; const L = Math.hypot(x2 - x1, y2 - y1) || 1;
+      for (let i = a + 1; i < b; i++) { const d = Math.abs((x2 - x1) * (y1 - pts[i][1]) - (x1 - pts[i][0]) * (y2 - y1)) / L; if (d > md) { md = d; mi = i; } }
+      if (md > tol) { keep[mi] = 1; stack.push([a, mi], [mi, b]); }
+    }
+    return pts.filter((_, i) => keep[i]);
+  }
+  function packState(st, who, tol) {
+    const out = [1, Math.max(0, WHO.indexOf(who))];
+    const put = (obj, F) => F.forEach(([k, list]) => { const v = obj[k]; out.push(list ? Math.max(0, list.findIndex((o) => String(o[0]) === String(v))) : (+v || 0) & 255); });
+    put(st.bride, BF); put(st.groom, GF); put(st.scene, SF);
+    const cfg = A.store.get('spot:cfg', {}) || {};
+    const title = Array.from(new TextEncoder().encode(String(st.scene.title != null ? st.scene.title : cfg.couple || '').trim().slice(0, 30))).slice(0, 80);
+    out.push(title.length); title.forEach((b) => out.push(b));
+    const stk = (st.stk || []).slice(0, MAX_STK);
+    out.push(stk.length);
+    stk.forEach(([id, x, y, sz, r]) => out.push(id & 255, qx(x), qy(y), Math.max(1, Math.min(255, Math.round(sz * 50))), Math.round((((r % 360) + 360) % 360) / 360 * 256) & 255));
+    const ink = (st.ink || []).filter((s) => s.p && s.p.length >= 2).slice(0, 255);
+    out.push(ink.length);
+    ink.forEach((s) => {
+      let pts = [];
+      for (let i = 0; i < s.p.length; i += 2) { const q = [qx(s.p[i]), qy(s.p[i + 1])]; const l = pts[pts.length - 1]; if (!l || l[0] !== q[0] || l[1] !== q[1]) pts.push(q); }
+      pts = rdp(pts, tol);
+      // แทรกจุดกลางถ้ากระโดดเกิน ±127
+      const fin = [pts[0]];
+      for (let i = 1; i < pts.length; i++) { const a = fin[fin.length - 1], b = pts[i], n = Math.ceil(Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1])) / 127); for (let k = 1; k <= n; k++) fin.push([Math.round(a[0] + ((b[0] - a[0]) * k) / n), Math.round(a[1] + ((b[1] - a[1]) * k) / n)]); }
+      out.push(((s.c & 15) << 4) | (s.w & 15));
+      let n = fin.length; do { out.push((n & 127) | (n > 127 ? 128 : 0)); n >>= 7; } while (n);
+      out.push(fin[0][0], fin[0][1]);
+      for (let i = 1; i < fin.length; i++) out.push((fin[i][0] - fin[i - 1][0]) & 255, (fin[i][1] - fin[i - 1][1]) & 255);
+    });
+    return new Uint8Array(out);
+  }
+  function unpackState(u8) {
+    let i = 0; const nx = () => { if (i >= u8.length) throw new Error('short'); return u8[i++]; };
+    if (nx() !== 1) throw new Error('ver');
+    const who = WHO[nx()] || 'both', st = clone(DEF);
+    const get = (obj, F) => F.forEach(([k, list]) => { const v = nx(); obj[k] = list ? (list[v] || list[0])[0] : v; });
+    get(st.bride, BF); get(st.groom, GF); get(st.scene, SF);
+    const tl = nx(); st.scene.title = new TextDecoder().decode(u8.slice(i, i + tl)); i += tl;
+    const ns = nx(); for (let k = 0; k < ns; k++) { const id = nx(), x = ux(nx()), y = uy(nx()), sz = nx() / 50, r = Math.round((nx() / 256) * 360); st.stk.push([id, x, y, sz, r]); }
+    const ni = nx();
+    for (let k = 0; k < ni; k++) {
+      const cw = nx(); let n = 0, sh = 0, b; do { b = nx(); n |= (b & 127) << sh; sh += 7; } while (b & 128);
+      let x = nx(), y = nx(); const p = [ux(x), uy(y)];
+      for (let j = 1; j < n; j++) { x = (x + ((nx() << 24) >> 24)) & 255; y = (y + ((nx() << 24) >> 24)) & 255; p.push(ux(x), uy(y)); }
+      st.ink.push({ c: cw >> 4, w: cw & 15, p });
+    }
+    return { st, who };
+  }
+  const b64u = (u8) => { let s = ''; u8.forEach((b) => { s += String.fromCharCode(b); }); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+  const unb64u = (t) => { const s = atob(t.replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(s, (c) => c.charCodeAt(0)); };
+  async function zip(u8, dir) {
+    const S = dir ? (typeof CompressionStream !== 'undefined' && new CompressionStream('deflate-raw')) : (typeof DecompressionStream !== 'undefined' && new DecompressionStream('deflate-raw'));
+    if (!S) return null;
+    const out = new Response(new Blob([u8]).stream().pipeThrough(S));
+    return new Uint8Array(await out.arrayBuffer());
+  }
+  const shareBase = () => location.origin + location.pathname.replace(/index\.html$/, '');
+  const MAX_LINK = 1000; // ~QR version 22: สแกนจากจอได้ชัวร์
+  // คืนลิงก์ที่สั้นพอจะใส่ QR ได้ (ลดรายละเอียดเส้นทีละขั้นถ้ายาวเกิน) หรือ null
+  async function shareLink(st, who) {
+    for (const tol of [0, 0.6, 1, 1.6, 2.4, 3.4, 5, 7, 9.5]) {
+      const raw = packState(st, who, tol);
+      const z = await zip(raw, true).catch(() => null);
+      const body = z && z.length < raw.length ? 'z' + b64u(z) : 'r' + b64u(raw);
+      const url = shareBase() + '#s=' + body;
+      if (url.length <= MAX_LINK) return { url, tol };
+    }
+    return null;
+  }
+  async function readLink(hash) {
+    const m = /[#&]s=([zr])([A-Za-z0-9_-]+)/.exec(hash || '');
+    if (!m) return null;
+    let u8 = unb64u(m[2]);
+    if (m[1] === 'z') u8 = await zip(u8, false);
+    return unpackState(u8);
+  }
+  // สร้างรูป PNG ของผลงาน (พร้อมแถบชื่องานด้านล่าง)
+  function renderPng(st, who, title) {
+    return new Promise((resolve, reject) => {
+      const W = 1000, H = 1100, F = 120;
+      // แปลงผ่าน DOM ก่อน เพื่อให้ได้ XML ที่ถูกต้องเสมอ (สตริงบางส่วนมี attribute ซ้ำ)
+      const holder = document.createElement('div');
+      holder.innerHTML = compose(st, who);
+      const svgEl = holder.firstElementChild;
+      svgEl.setAttribute('width', W); svgEl.setAttribute('height', H);
+      const svg = new XMLSerializer().serializeToString(svgEl);
+      const img = new Image();
+      img.onload = () => {
+        const cv = document.createElement('canvas'); cv.width = W; cv.height = H + F;
+        const g = cv.getContext('2d');
+        g.fillStyle = '#0B0707'; g.fillRect(0, 0, W, H + F);
+        g.drawImage(img, 0, 0, W, H);
+        g.fillStyle = '#F60D1B'; g.fillRect(0, H, W, 6);
+        g.fillStyle = '#fff'; g.textAlign = 'center';
+        g.font = '800 44px "Noto Sans Thai","Sarabun",system-ui,sans-serif';
+        g.fillText(title || 'Just Married', W / 2, H + 64);
+        g.fillStyle = '#A1A1AA'; g.font = '600 24px system-ui,sans-serif';
+        g.fillText('33PHOTO GAME', W / 2, H + 100);
+        cv.toBlob((b) => (b ? resolve(b) : reject(new Error('blob'))), 'image/png');
+      };
+      img.onerror = () => reject(new Error('svg'));
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    });
+  }
+  const pngTitle = (st) => { const cfg = A.store.get('spot:cfg', {}) || {}; return String(st.scene.title != null ? st.scene.title : (A.store.get('event:name', '') || cfg.couple || '')).trim() || 'Just Married'; };
+  // บันทึกไฟล์: มือถือใช้เมนูแชร์ (บันทึกลงคลังรูปได้) ไม่งั้นดาวน์โหลด
+  async function saveBlob(blob, name) {
+    const file = typeof File !== 'undefined' ? new File([blob], name, { type: 'image/png' }) : null;
+    if (file && navigator.canShare && navigator.canShare({ files: [file] }) && !navigator.webdriver && matchMedia('(pointer:coarse)').matches) {
+      try { await navigator.share({ files: [file] }); return true; } catch (e) { if (e && e.name === 'AbortError') return false; }
+    }
+    const url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    return true;
+  }
+  // หน้าที่แขกเปิดจากการสแกน QR: วาดรูปเดิมขึ้นมาให้บันทึก
+  async function viewShare() {
+    const view = document.getElementById('view');
+    document.body.classList.add('shareview');
+    const box = el('div', { class: 'scroll' }, el('div', { class: 'col share-col' }, el('div', { class: 'label' }, 'กำลังเตรียมรูป...')));
+    view.innerHTML = ''; view.append(box);
+    let data = null;
+    try { data = await readLink(location.hash); } catch (e) { data = null; }
+    const col = box.firstChild; col.innerHTML = '';
+    if (!data) { col.append(el('div', { class: 'display' }, 'เปิดรูปนี้ไม่ได้'), el('div', { class: 'small' }, 'ลองสแกน QR อีกครั้ง'), el('button', { class: 'btn', type: 'button', onclick: () => { location.hash = ''; location.reload(); } }, 'ไปหน้าเกม')); return; }
+    const blob = await renderPng(data.st, data.who, pngTitle(data.st));
+    const url = URL.createObjectURL(blob);
+    col.append(
+      el('img', { class: 'share-logo', src: A.logoSrc ? A.logoSrc() : 'icons/logo.png', alt: '' }),
+      el('div', { class: 'display' }, 'รูปคู่บ่าวสาวของคุณ'),
+      el('img', { class: 'share-img', id: 'share-img', src: url, alt: 'รูปคู่บ่าวสาวที่แต่ง' }),
+      el('button', { class: 'btn lg', type: 'button', id: 'share-save', onclick: () => saveBlob(blob, 'couple-33photo.png') }, 'บันทึกรูป'),
+      el('div', { class: 'small', style: { textAlign: 'center' } }, 'ถ้าบันทึกไม่ได้ ให้กดค้างที่รูป แล้วเลือก "บันทึกรูปภาพ"'));
+    A._share = { blob, data };
+  }
+  A.dress = { compose, packState, unpackState, shareLink, readLink, renderPng, viewShare, STK, POSES };
 
   A.register({
     id: 'dressup', title: 'แต่งตัวบ่าวสาว', tag: 'DRESS-UP STUDIO', kind: 'solo', min: 1, max: 1, hud: false, studio: true,
@@ -368,14 +591,21 @@
       fix();
 
       const stage = el('div', { class: 'du-stage', id: 'du-stage' });
+      const stkBar = el('div', { class: 'du-stkbar', id: 'du-stkbar' });
+      const stageWrap = el('div', { class: 'du-stagewrap' }, stage, stkBar);
+      const drawBar = el('div', { class: 'du-drawbar', id: 'du-drawbar' });
+      if (!Array.isArray(st.stk)) st.stk = [];
+      if (!Array.isArray(st.ink)) st.ink = [];
+      let sel = null, mode = 'edit', inkC = 0, inkW = 1, decoGroup = 0;
       const tabs = el('div', { class: 'du-tabs' });
       const cats = el('div', { class: 'du-cats' });
       const opts = el('div', { class: 'du-opts', id: 'du-opts' });
       const note = el('div', { class: 'du-note', id: 'du-note' });
       const act = el('div', { class: 'du-act' });
-      host.append(el('div', { class: 'du' + (+S.anim && !A.prefs.lite ? ' anim' : '') }, stage, el('div', { class: 'du-panel' }, tabs, cats, opts, act, note)));
+      const root = el('div', { class: 'du' + (+S.anim && !A.prefs.lite ? ' anim' : '') }, stageWrap, el('div', { class: 'du-panel' }, tabs, cats, opts, act, drawBar, note));
+      host.append(root);
       const save = () => A.store.set('dress:state', st);
-      const render = () => { stage.innerHTML = compose(st, who); };
+      const render = () => { stage.innerHTML = compose(st, who, { sel: mode === 'edit' ? sel : null }); drawStkBar(); };
       const say = (t) => { note.textContent = t; };
       const set = (k, v) => {
         const target = tab === 'scene' ? st.scene : st[tab];
@@ -388,17 +618,30 @@
       const list = () => CATS[tab];
       function drawTabs() {
         tabs.innerHTML = '';
-        const T = [['bride', 'เจ้าสาว'], ['groom', 'เจ้าบ่าว'], ['scene', 'ฉาก']].filter(([k]) => k === 'scene' || who === 'both' || who === k);
+        const T = [['bride', 'เจ้าสาว'], ['groom', 'เจ้าบ่าว'], ['decor', 'ของตกแต่ง'], ['scene', 'ฉาก/ท่าทาง']].filter(([k]) => k === 'scene' || k === 'decor' || who === 'both' || who === k);
         T.forEach(([k, l]) => tabs.append(el('button', { class: 'du-tab' + (tab === k ? ' on' : ''), type: 'button', 'data-tab': k, onclick: () => { tab = k; cat = 0; drawTabs(); drawCats(); drawOpts(); } }, l)));
       }
       function drawCats() {
         cats.innerHTML = '';
+        if (tab === 'decor') {
+          STK_GROUPS.forEach(([g, l], i) => cats.append(el('button', { class: 'du-cat' + (decoGroup === i ? ' on' : ''), type: 'button', 'data-cat': 'stk-' + g, onclick: () => { decoGroup = i; drawCats(); drawOpts(); } }, l)));
+          return;
+        }
         list().forEach((c, i) => cats.append(el('button', { class: 'du-cat' + (cat === i ? ' on' : ''), type: 'button', 'data-cat': c.k, onclick: () => { cat = i; drawCats(); drawOpts(); } }, c.l)));
         const on = cats.querySelector('.on');
         if (on && on.scrollIntoView) { try { cats.scrollLeft = Math.max(0, on.offsetLeft - 30); } catch (_) { /* ไม่เป็นไร */ } }
       }
       function drawOpts() {
         opts.innerHTML = '';
+        if (tab === 'decor') {
+          const g = STK_GROUPS[decoGroup][0];
+          STK.forEach((it, id) => {
+            if (it.g !== g) return;
+            opts.append(el('button', { class: 'du-op du-stkop', type: 'button', 'data-stk': id, 'aria-label': it.n, onclick: () => addSticker(id) },
+              el('div', { class: 'du-th', html: '<svg viewBox="' + (it.w ? (-it.w / 2 - 4) + ' -' + (it.w / 2 + 4) + ' ' + (it.w + 8) + ' ' + (it.w + 8) : '-30 -30 60 60') + '" width="100%" height="100%">' + it.svg + '</svg>' })));
+          });
+          return;
+        }
         const c = list()[cat];
         const cur = (tab === 'scene' ? st.scene : st[tab])[c.k];
         if (c.t === 'color') {
@@ -421,6 +664,148 @@
           c.opts.forEach((o) => opts.append(el('button', { class: 'du-chip' + (String(cur) === String(o[0]) ? ' on' : ''), type: 'button', 'data-val': o[0], onclick: () => set(c.k, typeof o[0] === 'number' ? o[0] : o[0]) }, o[1])));
         }
       }
+      // ---------- ของตกแต่ง ----------
+      function addSticker(id) {
+        if (st.stk.length >= MAX_STK) { say('ใส่ของตกแต่งได้สูงสุด ' + MAX_STK + ' ชิ้น ลบบางชิ้นก่อน'); A.sfx('bad'); return; }
+        const n = st.stk.length;
+        st.stk.push([id, 200 + ((n * 37) % 120) - 60, 150 + ((n * 53) % 140) - 50, STK[id].g === 'word' ? 1.6 : 1.3, 0]);
+        sel = st.stk.length - 1;
+        save(); render(); A.sfx('pop');
+        say('ลากของตกแต่งไปวางตรงไหนก็ได้ ปรับขนาด หมุน หรือลบได้ที่แถบใต้ภาพ');
+      }
+      function drawStkBar() {
+        stkBar.innerHTML = '';
+        const on = mode === 'edit' && sel != null && !!st.stk[sel];
+        stkBar.classList.toggle('on', on);
+        if (!on) return;
+        const k = st.stk[sel];
+        const b = (id, t, fn) => el('button', { type: 'button', id, onclick: (e) => { e.stopPropagation(); fn(); save(); render(); } }, t);
+        stkBar.append(
+          b('stk-down', 'เล็กลง', () => { k[3] = Math.max(0.5, +(k[3] / 1.2).toFixed(2)); }),
+          b('stk-up', 'ใหญ่ขึ้น', () => { k[3] = Math.min(4, +(k[3] * 1.2).toFixed(2)); }),
+          b('stk-rot', 'หมุน', () => { k[4] = (k[4] + 30) % 360; }),
+          b('stk-front', 'ไว้หน้าสุด', () => { st.stk.splice(sel, 1); st.stk.push(k); sel = st.stk.length - 1; }),
+          b('stk-del', 'ลบ', () => { st.stk.splice(sel, 1); sel = null; }),
+          b('stk-ok', 'เสร็จ', () => { sel = null; }));
+      }
+      const svgPt = (e) => {
+        const svg = stage.querySelector('svg'), m = svg && svg.getScreenCTM && svg.getScreenCTM();
+        if (!m) return null;
+        const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+        const q = pt.matrixTransform(m.inverse());
+        return { x: Math.max(0, Math.min(400, q.x)), y: Math.max(0, Math.min(440, q.y)) };
+      };
+      const r1 = (v) => Math.round(v * 10) / 10;
+      let drag = null, stroke = null, live = null;
+      stage.addEventListener('pointerdown', (e) => {
+        const pt = svgPt(e); if (!pt) return;
+        e.preventDefault();
+        if (mode === 'draw') {
+          if (stroke) return; // นิ้วเดียวพอ กันเส้นพันกัน
+          try { stage.setPointerCapture(e.pointerId); } catch (_) { /* ไม่เป็นไร */ }
+          stroke = { c: inkC, w: inkW, p: [r1(pt.x), r1(pt.y)] };
+          stroke.pid = e.pointerId;
+          live = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          live.setAttribute('fill', 'none'); live.setAttribute('stroke', INKC[inkC]); live.setAttribute('stroke-width', INKW[inkW]);
+          live.setAttribute('stroke-linecap', 'round'); live.setAttribute('stroke-linejoin', 'round');
+          live.setAttribute('d', strokePath(stroke.p));
+          const layer = stage.querySelector('.du-ink');
+          if (layer) layer.append(live);
+          return;
+        }
+        const g = e.target.closest && e.target.closest('[data-si]');
+        if (g) {
+          sel = +g.getAttribute('data-si');
+          const k = st.stk[sel];
+          if (!k) { sel = null; return; }
+          drag = { pid: e.pointerId, dx: pt.x - k[1], dy: pt.y - k[2] };
+          try { stage.setPointerCapture(e.pointerId); } catch (_) { /* ไม่เป็นไร */ }
+          render();
+        } else if (sel != null) { sel = null; render(); }
+      });
+      stage.addEventListener('pointermove', (e) => {
+        if (stroke && e.pointerId === stroke.pid) {
+          const pt = svgPt(e); if (!pt) return;
+          const p = stroke.p, lx = p[p.length - 2], ly = p[p.length - 1];
+          if (Math.hypot(pt.x - lx, pt.y - ly) < 1.6) return;
+          p.push(r1(pt.x), r1(pt.y));
+          if (live) live.setAttribute('d', strokePath(p));
+          return;
+        }
+        if (drag && e.pointerId === drag.pid && sel != null && st.stk[sel]) {
+          const pt = svgPt(e); if (!pt) return;
+          const k = st.stk[sel];
+          k[1] = r1(Math.max(0, Math.min(400, pt.x - drag.dx))); k[2] = r1(Math.max(0, Math.min(440, pt.y - drag.dy)));
+          const g = stage.querySelector('[data-si="' + sel + '"]');
+          if (g) g.setAttribute('transform', 'translate(' + k[1] + ' ' + k[2] + ') rotate(' + k[4] + ') scale(' + k[3] + ')');
+        }
+      });
+      const up = (e) => {
+        if (stroke && e.pointerId === stroke.pid) { delete stroke.pid; st.ink.push(stroke); stroke = null; live = null; save(); drawDrawBar(); return; }
+        if (drag && e.pointerId === drag.pid) { drag = null; save(); }
+      };
+      stage.addEventListener('pointerup', up);
+      stage.addEventListener('pointercancel', up);
+
+      // ---------- โหมดเขียนคำอวยพร ----------
+      function drawDrawBar() {
+        drawBar.innerHTML = '';
+        if (mode !== 'draw') return;
+        const cols = el('div', { class: 'du-inkc' }, INKC.map((c, i) => el('button', { type: 'button', class: 'du-sw' + (inkC === i ? ' on' : ''), 'data-ink': i, 'aria-label': 'สีปากกา ' + (i + 1), style: { background: c }, onclick: () => { inkC = i; drawDrawBar(); } })));
+        const sizes = el('div', { class: 'row seg du-inkw' }, [['เส้นเล็ก', 0], ['กลาง', 1], ['ใหญ่', 2]].map(([t, i]) => el('button', { type: 'button', class: 'opt' + (inkW === i ? ' on' : ''), 'data-w': i, onclick: () => { inkW = i; drawDrawBar(); } }, t)));
+        const undo = el('button', { class: 'btn sm cream', type: 'button', id: 'du-undo', onclick: () => { st.ink.pop(); save(); render(); drawDrawBar(); } }, 'ย้อนกลับ');
+        undo.disabled = !st.ink.length;
+        drawBar.append(el('div', { class: 'du-drawtitle' }, 'เขียนคำอวยพรด้วยนิ้วบนภาพได้เลย'), cols, sizes,
+          el('div', { class: 'du-act du-drawact' }, undo,
+            A.confirmBtn('ล้างลายเส้น', 'แตะอีกครั้ง', 'cream', () => { st.ink = []; save(); render(); drawDrawBar(); }),
+            el('button', { class: 'btn sm cream', type: 'button', id: 'du-back', onclick: () => setMode('edit') }, 'กลับไปแต่ง'),
+            el('button', { class: 'btn sm', type: 'button', id: 'du-finish', onclick: finale }, 'เสร็จแล้ว รับรูป')));
+      }
+      function setMode(m) {
+        mode = m; sel = null; say('');
+        root.classList.toggle('drawing', m === 'draw');
+        render(); drawDrawBar();
+      }
+
+      // ---------- หน้าผลงาน: รูป + QR ให้แขกสแกนโหลด ----------
+      async function finale() {
+        sel = null; render();
+        const imgBox = el('div', { class: 'du-big' }, el('div', { class: 'small' }, 'กำลังสร้างรูป...'));
+        const qrBox = el('div', { class: 'du-qr', id: 'du-qr' }, el('div', { class: 'small' }, 'กำลังสร้าง QR...'));
+        let blob = null;
+        const ov = el('div', { class: 'du-show fill', id: 'du-show' },
+          imgBox,
+          el('div', { class: 'du-side' },
+            el('div', { class: 'du-qrcard' }, el('b', null, 'สแกนเพื่อโหลดรูปนี้'), qrBox, el('span', null, 'เปิดกล้องมือถือแล้วสแกน รูปจะขึ้นบนมือถือให้กดบันทึก')),
+            el('div', { class: 'du-act' },
+              el('button', { class: 'btn sm', type: 'button', id: 'du-save', onclick: async () => {
+                try { if (!blob) blob = await renderPng(st, who, pngTitle(st)); await saveBlob(blob, 'couple-33photo.png'); A._dress.saved = (A._dress.saved || 0) + 1; say('บันทึกรูปแล้ว'); }
+                catch (e) { say('บันทึกไม่สำเร็จ ลองแคปหน้าจอแทนได้'); }
+              } }, 'บันทึกรูป'),
+              el('button', { class: 'btn sm cream', type: 'button', id: 'du-close', onclick: () => ov.remove() }, 'กลับไปแก้'),
+              A.confirmBtn('แต่งคู่ใหม่', 'แตะอีกครั้งเพื่อเริ่มใหม่', 'cream', () => { ov.remove(); st = clone(DEF); fix(); save(); setMode('edit'); drawOpts(); }))));
+        host.append(ov);
+        A.sfx('win'); A.fx.confetti(host, 50);
+        try {
+          blob = await renderPng(st, who, pngTitle(st));
+          if (!ov.isConnected) return;
+          imgBox.innerHTML = '';
+          imgBox.append(el('img', { src: URL.createObjectURL(blob), alt: 'ผลงาน', id: 'du-result' }));
+        } catch (e) { imgBox.innerHTML = ''; imgBox.append(el('div', { html: compose(st, who) })); }
+        try {
+          const link = await shareLink(st, who);
+          if (!ov.isConnected) return;
+          qrBox.innerHTML = '';
+          if (!link) { qrBox.append(el('div', { class: 'small' }, 'ลายเส้นเยอะเกินกว่าจะใส่ใน QR ได้ ลองลบลายเส้นบางส่วน หรือกดบันทึกรูปแทน')); return; }
+          // วาดให้แต่ละช่องของ QR เป็นจำนวนเต็มพิกเซล กล้องมือถืออ่านง่ายขึ้นมาก
+          const q = QR.encode(link.url, 'L'), n = q.size + 6;
+          const avail = Math.max(120, Math.min(qrBox.clientWidth || 260, qrBox.clientHeight || 260));
+          const m = Math.max(2, Math.floor(avail / n)), px = m * n;
+          qrBox.append(el('div', { class: 'du-qrimg', style: { width: px + 'px', height: px + 'px' }, html: QR.toSvg(q, { quiet: 3 }).replace('<svg ', '<svg width="' + px + '" height="' + px + '" ') }));
+          A._dress.link = link.url;
+        } catch (e) { qrBox.innerHTML = ''; qrBox.append(el('div', { class: 'small' }, 'สร้าง QR ไม่ได้ กดบันทึกรูปแทน')); }
+      }
+
       function exportPng() {
         try {
           const svg = new XMLSerializer().serializeToString(stage.querySelector('svg')).replace('<svg ', '<svg width="800" height="880" ');
@@ -455,9 +840,10 @@
       act.append(
         el('button', { class: 'btn sm blush', type: 'button', id: 'du-rand', onclick: () => { rnd(); fix(); save(); render(); drawOpts(); A.sfx('good'); A.fx.confetti(host, 20); } }, 'สุ่มชุด'),
         el('button', { class: 'btn sm cream', type: 'button', id: 'du-reset', onclick: () => { st = clone(DEF); fix(); save(); render(); drawOpts(); } }, 'ล้างใหม่'),
-        el('button', { class: 'btn sm ink', type: 'button', id: 'du-save', onclick: exportPng }, 'บันทึกรูป'),
-        el('button', { class: 'btn sm mustard', type: 'button', id: 'du-show-btn', onclick: showcase }, 'โชว์ผลงาน'));
-      A._dress = { get st() { return st; }, set: (t, k, v) => { (t === 'scene' ? st.scene : st[t])[k] = v; save(); render(); }, render, saved: 0 };
+        el('button', { class: 'btn sm cream', type: 'button', id: 'du-draw', onclick: () => setMode('draw') }, 'เขียนคำอวยพร'),
+        el('button', { class: 'btn sm', type: 'button', id: 'du-show-btn', onclick: finale }, 'เสร็จแล้ว รับรูป'));
+      A._dress = { get st() { return st; }, set: (t, k, v) => { (t === 'scene' ? st.scene : st[t])[k] = v; save(); render(); }, render, saved: 0, addSticker, setMode, get sel() { return sel; } };
+      void exportPng; void showcase;
       drawTabs(); drawCats(); drawOpts(); render(); save();
     },
   });

@@ -135,7 +135,7 @@
   ['pointerdown', 'pointermove', 'keydown'].forEach((t) => addEventListener(t, poke, { capture: true, passive: true }));
   setInterval(() => {
     const after = cfg().after;
-    if (!after || ov || navigator.webdriver) return;
+    if (!after || ov || navigator.webdriver || document.body.classList.contains('shareview')) return;
     if (document.body.classList.contains('playing')) { lastAct = Date.now(); return; }
     if (document.querySelector('.modal') || document.activeElement && document.activeElement.tagName === 'INPUT') { lastAct = Date.now(); return; }
     if (Date.now() - lastAct > after * 1000) idle.show();

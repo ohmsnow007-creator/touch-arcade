@@ -746,3 +746,52 @@ body.lite .sd-miss{animation:none}
 .sd-reveal>div{min-width:0;flex:1}
 @media (orientation:portrait){.sd-reveal{top:6px;bottom:auto;width:calc(100% - 20px)}}
 .sd-miss{background:transparent!important;border:4px solid #FF2E3A!important;box-shadow:0 0 0 3px rgba(255,255,255,.85),0 0 18px 4px rgba(255,46,58,.55)!important}
+
+/* ===== แต่งตัว: ของตกแต่ง / เขียนคำอวยพร / หน้าผลงาน+QR ===== */
+.du-stagewrap{flex:1 1 52%;min-height:0;position:relative;display:flex}
+.du-stagewrap .du-stage{flex:1 1 auto;touch-action:none}
+.du-stage svg{touch-action:none}
+.du-stk [data-si]{cursor:grab}
+.du-stkbar{position:absolute;left:8px;right:8px;bottom:8px;display:none;gap:6px;justify-content:center;flex-wrap:wrap;padding:6px;border-radius:14px;background:rgba(14,9,10,.88);border:1px solid rgba(255,255,255,.16)}
+.du-stkbar.on{display:flex}
+.du-stkbar button{min-height:42px;padding:6px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;font:800 14px var(--b);cursor:pointer}
+.du-stkbar #stk-del{background:var(--acc);border-color:transparent}
+.du-stkbar #stk-ok{background:#fff;color:#120809}
+.du-stkop .du-th{background:radial-gradient(circle,#fff,#F6EDE0)}
+.du-opts .du-stkop{width:72px}
+.du.drawing .du-tabs,.du.drawing .du-cats,.du.drawing .du-opts,.du.drawing>.du-panel>.du-act{display:none}
+.du-drawbar{display:none;flex-direction:column;gap:10px}
+.du.drawing .du-drawbar{display:flex}
+.du.drawing .du-stage{box-shadow:0 0 0 3px var(--acc),0 5px 0 rgba(0,0,0,.35);cursor:crosshair}
+.du-drawtitle{font:800 16px var(--b);color:#fff;text-align:center}
+.du-inkc{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.du-inkc .du-sw{width:40px;height:40px}
+.du-inkw .opt{min-height:40px}
+.du-show{flex-direction:row;flex-wrap:wrap;gap:16px;padding:14px;overflow:auto;background:rgba(11,7,7,.96)}
+.du-show .du-big{flex:1 1 320px;min-height:0;max-height:100%;width:auto;display:flex;align-items:center;justify-content:center;border:0;background:transparent}
+.du-show .du-big img{max-width:100%;max-height:calc(100% - 4px);border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.6);display:block}
+.du-side{flex:0 1 340px;display:flex;flex-direction:column;gap:12px;justify-content:center}
+.du-qrcard{display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px;border-radius:18px;background:#fff;color:#120809;text-align:center}
+.du-qrcard b{font:900 20px var(--b)}
+.du-qrcard span{font:600 13px/1.5 var(--b);color:#555}
+.du-qr{width:min(70vw,300px);aspect-ratio:1;display:flex;align-items:center;justify-content:center}
+.du-qr .small{color:#555}
+.du-qrimg,.du-qrimg svg{width:100%;height:100%;display:block}
+.du-side .du-act .btn{flex:1 1 140px}
+@media (orientation:portrait){.du-show{flex-direction:column;flex-wrap:nowrap}.du-show .du-big{flex:1 1 40%;}.du-side{flex:0 0 auto}.du-qr{width:min(58vw,260px)}}
+/* หน้าเปิดจาก QR บนมือถือแขก */
+.share-col{align-items:center;text-align:center;gap:14px;max-width:560px!important;margin:0 auto}
+.share-logo{width:96px;height:96px;object-fit:contain}
+.share-img{width:100%;border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.6);-webkit-touch-callout:default;user-select:auto}
+.share-col .btn{width:100%}
+body.shareview #stage .pt{display:none}
+.du-show{background:#0B0707}
+.du-show .du-big{align-self:stretch;height:auto;min-height:220px;position:relative}
+.du-show .du-big img{position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:contain;box-shadow:none;border-radius:0;filter:drop-shadow(0 14px 30px rgba(0,0,0,.6))}
+.du-opts .du-stkop[data-stk] .du-th{border-radius:12px}
+.du-drawact{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}
+.du-drawact .btn{min-width:0;white-space:nowrap}
+.du-inkc{flex-wrap:nowrap;gap:6px}
+.du-inkc .du-sw{width:auto;flex:1 1 0;max-width:42px;aspect-ratio:1;height:auto}
+.du-qrimg{flex:none}
+.du-qrimg svg{image-rendering:pixelated}
