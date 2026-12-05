@@ -83,7 +83,7 @@
   }
 
   function optRow(s, S, onChange) {
-    const row = el('div', { class: 'row' });
+    const row = el('div', { class: 'row seg' });
     s.opts.forEach((o) => {
       const b = el('button', { class: 'opt' + (S[s.key] === o[0] ? ' on' : ''), type: 'button', 'data-k': s.key, 'data-v': String(o[0]) }, o[1]);
       b.addEventListener('click', () => {
@@ -168,7 +168,7 @@
             el('span', { class: 'pchip', style: { background: P.color, color: P.on, flex: 'none' } }, i + 1), inp));
         }
       };
-      const countRow = el('div', { class: 'row' });
+      const countRow = el('div', { class: 'row seg' });
       const renderCount = () => {
         countRow.innerHTML = '';
         for (let v = g.min; v <= g.max; v++) {
@@ -179,30 +179,35 @@
       };
       renderCount(); renderNames();
 
-      const settingsCard = el('div', { class: 'card col', style: { gap: '14px' } },
+      const settingsCard = el('div', { class: 'card col su-settings' },
         el('div', { class: 'label' }, 'ตั้งค่าเกม'));
       (g.settings || []).forEach((s) => {
         settingsCard.append(el('div', { class: 'field' }, el('div', { class: 'label' }, s.label), optRow(s, S, save)));
       });
       if (g.extra) g.extra(settingsCard, checkReady, S);
 
+      // ซ้าย: ชื่อเกม วิธีเล่น ผู้เล่น ปุ่มเริ่ม — ขวา: ตั้งค่า (จอแนวนอนแบ่ง 2 คอลัมน์)
+      const players = g.max > g.min
+        ? el('div', { class: 'card col su-players' },
+            el('div', { class: 'label' }, g.kind === 'solo' ? 'จำนวนผู้เล่น · สลับกันเล่นทีละคน' : 'จำนวนผู้เล่น · เล่นพร้อมกัน'),
+            countRow, namesBox)
+        : el('div', { class: 'card col su-players' }, el('div', { class: 'label' }, 'เล่นพร้อมกัน ' + g.min + ' คน'), namesBox);
+      const actions = el('div', { class: 'su-actions' }, hint,
+        el('div', { class: 'su-btns' },
+          startBtn,
+          g.studio ? null : el('button', { class: 'btn cream', type: 'button', onclick: () => A.scoreboard(id) }, 'สกอร์บอร์ด')));
       view.append(
         el('div', { class: 'scroll' },
-          el('div', { class: 'col' },
-            el('div', null,
-              el('div', { class: 'label' }, g.tag || (g.kind === 'solo' ? 'เล่นคนเดียว หรือสลับกันเล่น' : 'เล่นพร้อมกันบนจอเดียว')),
-              el('div', { class: 'display' }, g.title)),
-            el('div', { class: 'card' }, el('div', { class: 'label', style: { marginBottom: '6px' } }, 'วิธีเล่น'), el('div', { class: 'body' }, g.how)),
-            settingsCard,
-            g.max > g.min
-              ? el('div', { class: 'card col', style: { gap: '12px' } },
-                  el('div', { class: 'label' }, g.kind === 'solo' ? 'จำนวนผู้เล่น (สลับกันเล่นทีละคน)' : 'จำนวนผู้เล่น (เล่นพร้อมกัน)'),
-                  countRow, namesBox)
-              : el('div', { class: 'card col', style: { gap: '10px' } }, el('div', { class: 'label' }, 'เล่นพร้อมกัน ' + g.min + ' คน'), namesBox),
-            hint,
-            el('div', { class: 'row' },
-              startBtn,
-              g.studio ? null : el('button', { class: 'btn cream', type: 'button', onclick: () => A.scoreboard(id) }, 'สกอร์บอร์ด')))));
+          el('div', { class: 'col su' },
+            el('div', { class: 'su-main col' },
+              el('div', { class: 'su-head' },
+                el('div', { class: 'su-art', style: { background: g.color }, html: A.art.illus(g.id) }),
+                el('div', null,
+                  el('div', { class: 'label' }, g.tag || (g.kind === 'solo' ? 'เล่นคนเดียว หรือสลับกันเล่น' : 'เล่นพร้อมกันบนจอเดียว')),
+                  el('div', { class: 'display' }, g.title))),
+              el('div', { class: 'card su-how' }, el('div', { class: 'label' }, 'วิธีเล่น'), el('div', { class: 'body' }, g.how)),
+              players, actions),
+            el('div', { class: 'su-side col' }, settingsCard))));
       startBtn.addEventListener('click', () => {
         save();
         A.start(g, S, n);
