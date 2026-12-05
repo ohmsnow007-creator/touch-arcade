@@ -118,7 +118,7 @@
         el('div', { class: 'scroll' },
           el('div', { class: 'col' },
             el('div', { class: 'sign' },
-              el('img', { class: 'logo', src: 'icons/logo.png', alt: '33PHOTO GAME', draggable: 'false' }),
+              el('img', { class: 'logo', src: A.logoSrc ? A.logoSrc() : 'icons/logo.png', alt: 'โลโก้', draggable: 'false' }),
               el('div', { class: 'display' }, String(A.store.get('event:name', '') || '').trim() || 'ตู้เกมสัมผัส'),
               el('div', { class: 'small' }, vis.length + ' เกม · แตะอย่างเดียว · เล่นเดี่ยวหรือหลายคน')),
             f && el('button', { class: 'gcard feature', type: 'button', 'data-game': f.id, style: { background: f.color, color: f.on }, onclick: () => A.setup(f.id) },

@@ -4,6 +4,8 @@
   const { el } = A;
   const reduce = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const LOGO = 'icons/logo.png';
+  // โลโก้ในหน้า (หน้าแรก/หน้าจอพัก/รูปสรุปอันดับ) เปลี่ยนได้ — ไอคอนแอปและหน้าโหลดยังเป็นโลโก้ 33PHOTO
+  A.logoSrc = () => A.store.get('event:logo', '') || LOGO;
   const eventName = () => String(A.store.get('event:name', '') || '').trim();
 
   // ---------- ข้อความแจ้งเตือนสั้นๆ ----------
@@ -81,7 +83,7 @@
     const tap = el('div', { class: 'at-tap' }, 'แตะหน้าจอเพื่อเริ่มเล่น');
     if (!list.length) {
       const page = el('div', { class: 'at-page' }, el('i', { class: 'amb a1' }), el('i', { class: 'amb a2' }), el('i', { class: 'at-ring' }),
-        el('img', { class: 'at-logo', src: LOGO, alt: '33PHOTO GAME', draggable: 'false' }));
+        el('img', { class: 'at-logo', src: A.logoSrc(), alt: '33PHOTO GAME', draggable: 'false' }));
       for (let i = 0; i < 16; i++) {
         const s = A.rand(2, 5);
         page.append(el('i', { class: 'pt', style: { left: A.rand(0, 100) + '%', width: s + 'px', height: s + 'px', background: 'var(--p' + ((i % 3) + 1) + ')', animationDuration: A.rand(14, 26) + 's', animationDelay: -A.rand(0, 20) + 's', '--sw': A.rand(-30, 30) + 'px' } }));
@@ -91,7 +93,7 @@
     } else {
       urls = list.map((p) => URL.createObjectURL(p.blob));
       const layers = [el('img', { class: 'at-s', alt: '' }), el('img', { class: 'at-s', alt: '' })];
-      ov.append(layers[0], layers[1], el('div', { class: 'at-shade' }), el('img', { class: 'at-mini', src: LOGO, alt: '', draggable: 'false' }));
+      ov.append(layers[0], layers[1], el('div', { class: 'at-shade' }), el('img', { class: 'at-mini', src: A.logoSrc(), alt: '', draggable: 'false' }));
       if (eventName()) ov.append(el('div', { class: 'at-event' }, eventName()));
       let i = Math.floor(Math.random() * urls.length), k = 0;
       const ms = Math.max(3, cfg().every) * 1000;
@@ -177,7 +179,7 @@
 
   // ---------- ส่งออกอันดับเป็นรูป ----------
   const FONT = '"Noto Sans Thai","Sarabun",system-ui,sans-serif';
-  function logoImg() { return new Promise((r) => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = LOGO; }); }
+  function logoImg() { return new Promise((r) => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = A.logoSrc(); }); }
   A.exportBoard = async function (gameId) {
     const cs = getComputedStyle(document.body), v = (k, d) => cs.getPropertyValue(k).trim() || d;
     const bg = v('--bg', '#08090D'), bg2 = v('--bg2', '#141720'), acc = v('--acc', '#FF1744'), acc2 = v('--acc2', '#00D9FF');
@@ -193,7 +195,7 @@
     const gr = x.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, bg); gr.addColorStop(1, bg2); x.fillStyle = gr; x.fillRect(0, 0, W, H);
     [[0, 0, acc], [W, H, acc2]].forEach(([cx, cy, col]) => { const g = x.createRadialGradient(cx, cy, 0, cx, cy, 700); g.addColorStop(0, col + '55'); g.addColorStop(1, col + '00'); x.fillStyle = g; x.fillRect(0, 0, W, H); });
     const lg = await logoImg();
-    if (lg) { x.globalCompositeOperation = 'screen'; x.drawImage(lg, W / 2 - 160, 30, 320, 320); x.globalCompositeOperation = 'source-over'; }
+    if (lg) { const k = Math.min(320 / lg.naturalWidth, 320 / lg.naturalHeight), lw = lg.naturalWidth * k, lh = lg.naturalHeight * k; x.drawImage(lg, W / 2 - lw / 2, 30 + (320 - lh) / 2, lw, lh); }
     x.textAlign = 'center'; x.fillStyle = '#fff'; x.font = '800 54px ' + FONT;
     x.fillText(eventName() || 'อันดับคะแนน', W / 2, 410);
     x.fillStyle = acc2; x.font = '600 28px ' + FONT;
@@ -250,8 +252,39 @@
     // ชื่องาน
     const inp = el('input', { type: 'text', maxlength: '28', id: 'event-name', placeholder: 'เช่น งานแต่ง ต้น & ใบเตย', value: eventName() });
     inp.addEventListener('input', () => A.store.set('event:name', inp.value));
-    const eventCard = el('div', { class: 'card col', style: { gap: '10px' } }, el('div', { class: 'label' }, 'ชื่องาน'), inp,
-      el('div', { class: 'small' }, 'แสดงที่หน้าแรก หน้าจอพัก และรูปสรุปอันดับ'));
+    // โลโก้
+    const lgPrev = el('img', { class: 'lg-prev', id: 'logo-prev', alt: 'โลโก้ปัจจุบัน', src: A.logoSrc() });
+    const lgFile = el('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp', id: 'logo-file', style: { display: 'none' } });
+    const lgMsg = el('div', { class: 'small', id: 'logo-msg' });
+    const lgSync = () => { lgPrev.src = A.logoSrc(); lgMsg.textContent = A.store.get('event:logo', '') ? 'ใช้โลโก้ที่อัปโหลด' : 'ใช้โลโก้ 33PHOTO GAME (ค่าเริ่มต้น)'; };
+    lgFile.addEventListener('change', async () => {
+      const f = lgFile.files && lgFile.files[0];
+      lgFile.value = '';
+      if (!f) return;
+      const url = URL.createObjectURL(f);
+      try {
+        const img = new Image(); img.src = url; await img.decode();
+        const k = Math.min(1, 640 / Math.max(img.naturalWidth, img.naturalHeight));
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        // PNG เก็บพื้นโปร่งใสได้ ถ้าไฟล์ใหญ่เกินใช้ WebP แทน
+        let data = c.toDataURL('image/png');
+        if (data.length > 450000) data = c.toDataURL('image/webp', 0.9);
+        if (A.store.set('event:logo', data)) lgSync();
+      } catch (e) { lgMsg.textContent = 'เปิดรูปนี้ไม่ได้ ลองไฟล์ PNG หรือ JPG อื่น'; }
+      finally { URL.revokeObjectURL(url); }
+    });
+    lgSync();
+    const eventCard = el('div', { class: 'card col', style: { gap: '12px' } },
+      el('div', { class: 'label' }, 'ชื่องานและโลโก้'), inp,
+      el('div', { class: 'small' }, 'ชื่องานและโลโก้แสดงที่หน้าแรก หน้าจอพัก และรูปสรุปอันดับ (ไอคอนแอปยังเป็นโลโก้ 33PHOTO)'),
+      el('div', { class: 'lg-row' }, lgPrev,
+        el('div', { class: 'col', style: { gap: '8px', flex: 1 } },
+          el('button', { class: 'btn sm', type: 'button', id: 'logo-up', onclick: () => lgFile.click() }, 'อัปโหลดโลโก้'),
+          el('button', { class: 'btn sm cream', type: 'button', id: 'logo-reset', onclick: () => { A.store.del('event:logo'); lgSync(); } }, 'ใช้โลโก้ 33PHOTO'),
+          lgMsg)),
+      lgFile);
 
     // หน้าจอพัก
     const c0 = cfg();
